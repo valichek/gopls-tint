@@ -1,0 +1,21 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: generated settings match palette.json
+        run: go run ./gen && git diff --exit-code
+      - name: build gopls-tint
+        run: ./gopls/install.sh
+      - name: samples match their goldens
+        run: ./samples/check.sh

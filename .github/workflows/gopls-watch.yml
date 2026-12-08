@@ -1,0 +1,42 @@
+name: gopls-watch
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: try the patch on the newest gopls release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(git ls-remote --tags --refs https://go.googlesource.com/tools 'refs/tags/gopls/v*' |
+            sed 's|.*refs/tags/||' | grep -E '^gopls/v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          current=$(cat gopls/VERSION)
+          if [ "$latest" = "$current" ]; then
+            echo "up to date: $current"
+            exit 0
+          fi
+          title="gopls ${latest#gopls/} is out"
+          if [ "$(gh issue list --state all --search "\"$title\" in:title" --json number --jq length)" != 0 ]; then
+            echo "already reported: $title"
+            exit 0
+          fi
+          echo "$latest" > gopls/VERSION
+          if ./gopls/install.sh > build.log 2>&1 && ./samples/check.sh > samples.log 2>&1; then
+            body="The patch applies to $latest, gopls builds, and the samples match their goldens. Bump gopls/VERSION."
+          else
+            body=$(printf 'The patch fails on %s.\n\n```\n%s\n```\n' "$latest" "$(tail -n 40 build.log samples.log 2>/dev/null)")
+          fi
+          gh issue create --title "$title" --body "$body"

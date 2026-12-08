@@ -1,0 +1,10 @@
+/*⇒7,keyword,[]*/package /*⇒7,namespace,[]*/imports
+
+/*⇒6,keyword,[]*/import (
+	/*⇒1,namespace,[]*/f /*⇒5,string,[]*/"fmt"
+	_ /*⇒7,string,[]*/"embed"
+	/*⇒11,string,[]*/"math/rand"
+)
+
+/*⇒3,keyword,[]*/var _ = /*⇒1,namespace,[]*/f./*⇒7,function,[signature exported]*/Println
+/*⇒3,keyword,[]*/var _ = /*⇒4,namespace,[]*/rand./*⇒3,function,[signature exported]*/Int

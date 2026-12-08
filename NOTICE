@@ -1,0 +1,10 @@
+gopls-tint
+Copyright (c) 2026 Valiantsin Luchko. MIT License, see LICENSE.
+
+gopls/0001-semantic-token-modifiers.patch changes gopls, part of golang.org/x/tools,
+Copyright 2009 The Go Authors. The patch is distributed under the same BSD 3-Clause
+license, included as gopls/LICENSE.
+
+The builtin and constant colors in palette.json (#CC7832, #9876AA) are those of the
+Darcula scheme in intellij-community (https://github.com/JetBrains/intellij-community),
+Apache License 2.0.
