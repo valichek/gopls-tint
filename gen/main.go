@@ -1,11 +1,14 @@
-// gen writes vscode/settings.jsonc and zed/settings.jsonc from palette.json; run it from the repo root
+// gen writes vscode/settings.jsonc, zed/settings.jsonc and preview/*.svg from palette.json; run it from the repo root
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -116,9 +119,10 @@ func main() {
 func run() error {
 	var (
 		palette map[string]string
+		roles   []string
 		err     error
 	)
-	palette, err = readPalette("palette.json")
+	palette, roles, err = readPalette("palette.json")
 	if err != nil {
 		return err
 	}
@@ -133,10 +137,16 @@ func run() error {
 		return err
 	}
 
-	return os.WriteFile("zed/settings.jsonc", []byte(zedSettings(palette)), 0o644)
+	err = os.WriteFile("zed/settings.jsonc", []byte(zedSettings(palette)), 0o644)
+	if err != nil {
+		return err
+	}
+
+	return writePreviews(palette, roles)
 }
 
-func readPalette(path string) (map[string]string, error) {
+// readPalette returns the role colors and the roles in file order
+func readPalette(path string) (map[string]string, []string, error) {
 	var (
 		data    []byte
 		palette map[string]string
@@ -144,20 +154,46 @@ func readPalette(path string) (map[string]string, error) {
 	)
 	data, err = os.ReadFile(path)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	err = json.Unmarshal(data, &palette)
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
+		return nil, nil, fmt.Errorf("%s: %w", path, err)
+	}
+
+	var roles []string
+	dec := json.NewDecoder(bytes.NewReader(data))
+	for depth := 0; ; {
+		var tok json.Token
+		tok, err = dec.Token()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return nil, nil, fmt.Errorf("%s: %w", path, err)
+		}
+
+		switch t := tok.(type) {
+		case json.Delim:
+			if t == '{' {
+				depth++
+			} else {
+				depth--
+			}
+		case string:
+			if _, ok := palette[t]; ok && depth == 1 && !slices.Contains(roles, t) {
+				roles = append(roles, t)
+			}
+		}
 	}
 
 	for role, color := range palette {
 		if !hexColor.MatchString(color) {
-			return nil, fmt.Errorf("%s: %s is %q, want #RRGGBB in upper case", path, role, color)
+			return nil, nil, fmt.Errorf("%s: %s is %q, want #RRGGBB in upper case", path, role, color)
 		}
 	}
-	return palette, nil
+	return palette, roles, nil
 }
 
 func checkRoles(palette map[string]string) error {

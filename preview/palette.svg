@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="636" height="268" viewBox="0 0 636 268" font-family="&#39;JetBrains Mono&#39;, Menlo, Consolas, &#39;DejaVu Sans Mono&#39;, monospace" font-size="13" xml:space="preserve">
+<rect width="636" height="268" rx="8" fill="#2B2B2B"/>
+<text x="18" y="29"><tspan fill="#FCE6A3">exportedFunction</tspan><tspan x="218" fill="#808080">#FCE6A3</tspan></text>
+<text x="18" y="49"><tspan fill="#FE9521">function</tspan><tspan x="218" fill="#808080">#FE9521</tspan></text>
+<text x="18" y="69"><tspan fill="#FFEF52">receiver</tspan><tspan x="218" fill="#808080">#FFEF52</tspan></text>
+<text x="18" y="89"><tspan fill="#A57FE4">parameter</tspan><tspan x="218" fill="#808080">#A57FE4</tspan></text>
+<text x="18" y="109"><tspan fill="#56AFE7">localVariable</tspan><tspan x="218" fill="#808080">#56AFE7</tspan></text>
+<text x="18" y="129"><tspan fill="#31D8E1">scopedVariable</tspan><tspan x="218" fill="#808080">#31D8E1</tspan></text>
+<text x="18" y="149"><tspan fill="#59FEBE">shadowingVariable</tspan><tspan x="218" fill="#808080">#59FEBE</tspan></text>
+<text x="18" y="169"><tspan fill="#B287B9">packageVariable</tspan><tspan x="218" fill="#808080">#B287B9</tspan></text>
+<text x="18" y="189"><tspan fill="#A57FE4">exportedPackageVariable</tspan><tspan x="218" fill="#808080">#A57FE4</tspan></text>
+<text x="18" y="209"><tspan fill="#9876AA">constant</tspan><tspan x="218" fill="#808080">#9876AA</tspan></text>
+<text x="18" y="229"><tspan fill="#E39BE5">packageConstant</tspan><tspan x="218" fill="#808080">#E39BE5</tspan></text>
+<text x="18" y="249"><tspan fill="#9876AA">exportedPackageConstant</tspan><tspan x="218" fill="#808080">#9876AA</tspan></text>
+<text x="318" y="29"><tspan fill="#D8BC7E">exportedInterface</tspan><tspan x="518" fill="#808080">#D8BC7E</tspan></text>
+<text x="318" y="49"><tspan fill="#959EEB">interface</tspan><tspan x="518" fill="#808080">#959EEB</tspan></text>
+<text x="318" y="69"><tspan fill="#D3947D">exportedStruct</tspan><tspan x="518" fill="#808080">#D3947D</tspan></text>
+<text x="318" y="89"><tspan fill="#94A2B8">struct</tspan><tspan x="518" fill="#808080">#94A2B8</tspan></text>
+<text x="318" y="109"><tspan fill="#1CD995">typeDefinition</tspan><tspan x="518" fill="#808080">#1CD995</tspan></text>
+<text x="318" y="129"><tspan fill="#3EACB5">typeReference</tspan><tspan x="518" fill="#808080">#3EACB5</tspan></text>
+<text x="318" y="149"><tspan fill="#42E01D">exportedField</tspan><tspan x="518" fill="#808080">#42E01D</tspan></text>
+<text x="318" y="169"><tspan fill="#6ABD11">field</tspan><tspan x="518" fill="#808080">#6ABD11</tspan></text>
+<text x="318" y="189"><tspan fill="#CC7832">builtin</tspan><tspan x="518" fill="#808080">#CC7832</tspan></text>
+<text x="318" y="209"><tspan fill="#1DAB60">string</tspan><tspan x="518" fill="#808080">#1DAB60</tspan></text>
+<text x="318" y="229"><tspan fill="#97AE68">package</tspan><tspan x="518" fill="#808080">#97AE68</tspan></text>
+</svg>

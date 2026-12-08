@@ -9,6 +9,13 @@ builds the patched gopls as a separate `gopls-tint` binary, next to your regular
 
 Status: preview. The patch applies to gopls v0.24.0 (see `gopls/VERSION`).
 
+![invoice.go in gopls-tint colors](preview/invoice.svg)
+
+![shadow.go in gopls-tint colors](preview/shadow.svg)
+
+The previews are drawn by `go run ./gen` from the `gopls-tint semtok` output for the files in `samples/`, on Darcula's
+background, so they show exactly the colors the generated rules assign.
+
 ## Install
 
 You need Go and git.
@@ -63,12 +70,15 @@ The goal is to need no patch:
 
 ## Changing colors
 
-Edit `palette.json`, then run `go run ./gen` to regenerate both settings files. CI fails when they are out of date.
+Edit `palette.json`, then run `go run ./gen` to regenerate both settings files and the previews. CI fails when they
+are out of date.
+
+![The palette: each role in its color](preview/palette.svg)
 
 ## Layout
 
 - `palette.json`: role to color, the one place colors are set
-- `gen/`: writes `vscode/settings.jsonc` and `zed/settings.jsonc` from `palette.json`
+- `gen/`: writes `vscode/settings.jsonc`, `zed/settings.jsonc` and `preview/` from `palette.json`
 - `gopls/`: the patch, the gopls tag it applies to, and `install.sh`
 - `samples/`: Go files with golden `gopls-tint semtok` output; `samples/check.sh` compares them, and
   `samples/check.sh -update` rewrites the goldens
