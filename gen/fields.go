@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"os"
 	"slices"
 	"strings"
 )
@@ -11,42 +10,47 @@ type fieldExample struct {
 	role string
 	line string
 	name string
+	nth  []int
+	note string
 }
 
-// one name per role in samples/tour/tour.go: text that finds its line, then the name on that line
+// one name per role in samples/tour/tour.go: text that finds its line, the name, and which of its uses to box
 var fieldExamples = []fieldExample{
-	{"exportedFunction", "func Print", "Print"},
-	{"function", "func total", "total"},
-	{"receiver", "func (c *Counter) Add", "c"},
-	{"parameter", "func (c *Counter) Add", "words"},
-	{"localVariable", "added := 0", "added"},
-	{"scopedVariable", "for _, w := range", "w"},
-	{"shadowingVariable", "if w := strings", "w"},
-	{"packageVariable", "var registry", "registry"},
-	{"exportedPackageVariable", "var Registry", "Registry"},
-	{"constant", "const step", "step"},
-	{"packageConstant", "const limit", "limit"},
-	{"exportedPackageConstant", "const Limit", "Limit"},
-	{"exportedInterface", "type Store interface", "Store"},
-	{"interface", "type store interface", "store"},
-	{"exportedStruct", "type Counter struct", "Counter"},
-	{"struct", "type counter struct", "counter"},
-	{"typeDefinition", "type ID string", "ID"},
-	{"typeReference", "func Print", "Counter"},
-	{"exportedField", "Name  string", "Name"},
-	{"field", "count int", "count"},
-	{"builtin", "return len(words)", "len"},
-	{"string", `"fmt"`, `"fmt"`},
-	{"package", "fmt.Println", "fmt"},
+	{role: "exportedFunction", line: "func Print", name: "Print"},
+	{role: "function", line: "func total", name: "total"},
+	{role: "receiver", line: "func (c *Counter) Add", name: "c"},
+	{role: "parameter", line: "func (c *Counter) Add", name: "words"},
+	{role: "localVariable", line: "added := 0", name: "added"},
+	{role: "scopedVariable", line: "for _, w := range", name: "w"},
+	{role: "shadowingVariable", line: "if w := strings", name: "w", nth: []int{0, 2},
+		note: "both inner *w*: the declaration and its use"},
+	{role: "packageVariable", line: "var registry", name: "registry"},
+	{role: "exportedPackageVariable", line: "var Registry", name: "Registry"},
+	{role: "constant", line: "const step", name: "step"},
+	{role: "packageConstant", line: "const limit", name: "limit"},
+	{role: "exportedPackageConstant", line: "const Limit", name: "Limit"},
+	{role: "exportedInterface", line: "type Store interface", name: "Store"},
+	{role: "interface", line: "type store interface", name: "store"},
+	{role: "exportedStruct", line: "type Counter struct", name: "Counter"},
+	{role: "struct", line: "type counter struct", name: "counter"},
+	{role: "typeDefinition", line: "type ID string", name: "ID"},
+	{role: "typeReference", line: "func Print", name: "Counter"},
+	{role: "exportedField", line: "Name  string", name: "Name"},
+	{role: "field", line: "count int", name: "count"},
+	{role: "builtin", line: "return len(words)", name: "len"},
+	{role: "string", line: `"fmt"`, name: `"fmt"`},
+	{role: "package", line: "fmt.Println", name: "fmt"},
 }
 
 type fieldRow struct {
-	role   string
-	line   int
-	tok    token
-	vscode vscodeRule
-	zed    int
+	example fieldExample
+	toks    []token
+	hits    []int
+	vscode  vscodeRule
+	zed     int
 }
+
+func (r fieldRow) tok() token { return r.toks[r.hits[0]] }
 
 // vscodeMatch picks a rule the way vs code does: the matching selector with the most modifiers; a tie is an error
 func vscodeMatch(tokenType string, modifiers []string) (vscodeRule, error) {
@@ -76,85 +80,67 @@ func vscodeMatch(tokenType string, modifiers []string) (vscodeRule, error) {
 	return best, nil
 }
 
-func exampleRow(role string, lines [][]token) (fieldRow, error) {
-	i := slices.IndexFunc(fieldExamples, func(e fieldExample) bool { return e.role == role })
-	if i < 0 {
-		return fieldRow{}, fmt.Errorf("role %s has no example in samples/tour", role)
+func exampleRow(t tour, ex fieldExample) (fieldRow, error) {
+	n, err := t.find(ex.line)
+	if err != nil {
+		return fieldRow{}, fmt.Errorf("%s: %w", ex.role, err)
 	}
-	ex := fieldExamples[i]
 
-	var found []int
-	for n, toks := range lines {
-		var text strings.Builder
-		for _, t := range toks {
-			text.WriteString(t.text)
-		}
-		if strings.Contains(text.String(), ex.line) {
-			found = append(found, n)
+	row := fieldRow{example: ex, toks: t.lines[n]}
+	var named []int
+	for k, tok := range row.toks {
+		if tok.tokenType != "" && tok.text == ex.name {
+			named = append(named, k)
 		}
 	}
-	if len(found) != 1 {
-		return fieldRow{}, fmt.Errorf("%s: %q is on %d lines of samples/tour, want 1", role, ex.line, len(found))
-	}
 
-	n := found[0]
-	k := slices.IndexFunc(lines[n], func(t token) bool { return t.tokenType != "" && t.text == ex.name })
-	if k < 0 {
-		return fieldRow{}, fmt.Errorf("%s: no %s token on the line with %q", role, ex.name, ex.line)
+	nth := ex.nth
+	if len(nth) == 0 {
+		nth = []int{0}
 	}
-	tok := lines[n][k]
+	for _, i := range nth {
+		if i >= len(named) {
+			return fieldRow{}, fmt.Errorf("%s: no use %d of %s on the line with %q", ex.role, i, ex.name, ex.line)
+		}
 
-	vs, err := vscodeMatch(tok.tokenType, tok.modifiers)
-	if err != nil {
-		return fieldRow{}, fmt.Errorf("%s: %w", role, err)
-	}
+		tok := row.toks[named[i]]
+		var vs vscodeRule
+		vs, err = vscodeMatch(tok.tokenType, tok.modifiers)
+		if err != nil {
+			return fieldRow{}, fmt.Errorf("%s: %w", ex.role, err)
+		}
 
-	z, ok := zedMatch(tok.tokenType, tok.modifiers)
-	if vs.role != role || !ok || zedRules[z].role != role {
-		return fieldRow{}, fmt.Errorf("%s: %s %v gets %s in vs code and %s in zed", role, tok.tokenType, tok.modifiers,
-			vs.role, zedRules[z].role)
+		z, ok := zedMatch(tok.tokenType, tok.modifiers)
+		zedRole := "nothing"
+		if ok {
+			zedRole = zedRules[z].role
+		}
+		if vs.role != ex.role || zedRole != ex.role {
+			return fieldRow{}, fmt.Errorf("%s: %s %v gets %s in vs code and %s in zed", ex.role, tok.tokenType,
+				tok.modifiers, vs.role, zedRole)
+		}
+		if len(row.hits) == 0 {
+			row.vscode, row.zed = vs, z
+		}
+		row.hits = append(row.hits, named[i])
 	}
-	return fieldRow{role, n + 1, tok, vs, z}, nil
+	return row, nil
 }
 
-// patchModifier reports whether the gopls-tint patch, not gopls itself, puts mod on this token
-func patchModifier(mod string, modifiers []string) bool {
-	switch mod {
-	case "exported", "receiver", "scoped":
-		return true
-	case "static":
-		return slices.Contains(modifiers, "readonly")
-	case "shadowing":
-		return !slices.Contains(modifiers, "definition")
-	}
-	return false
-}
-
-func fieldsPreview(palette map[string]string, roles []string, golden string) (string, error) {
-	var (
-		data []byte
-		err  error
-	)
-	data, err = os.ReadFile(golden)
-	if err != nil {
-		return "", err
-	}
-
-	var lines [][]token
-	for _, l := range strings.Split(strings.TrimRight(string(data), "\n"), "\n") {
-		lines = append(lines, lineTokens(l))
-	}
-
+func fieldsPreview(palette map[string]string, roles []string, t tour) (string, error) {
 	rows := make([]fieldRow, 0, len(roles))
 	for _, role := range roles {
-		var row fieldRow
-		row, err = exampleRow(role, lines)
+		i := slices.IndexFunc(fieldExamples, func(e fieldExample) bool { return e.role == role })
+		if i < 0 {
+			return "", fmt.Errorf("role %s has no example in samples/tour", role)
+		}
+
+		row, err := exampleRow(t, fieldExamples[i])
 		if err != nil {
 			return "", err
 		}
 		rows = append(rows, row)
 	}
-
 	return drawFields(palette, rows), nil
 }
 
@@ -166,17 +152,15 @@ func ruleText(r zedRule) string {
 }
 
 func drawFields(palette map[string]string, rows []fieldRow) string {
-	const (
-		bright, dim, amber, dimAmber = "#DFE1E5", "#6F7378", "#FFD88F", "#9C8452"
-		gap, rowH                    = 3, 2*lineHeight + 10
-	)
-	cols := []int{len("role"), len("example"), len("gopls sends"), len("editor rule")}
+	const gap, rowPad = 3, 10
+	headers := []string{"role in palette.json", "example (name boxed), then what gopls sends", "winning rule"}
+	cols := []int{len(headers[0]), len(headers[1]), len(headers[2])}
 	for _, r := range rows {
-		cols[0] = max(cols[0], 2+len(r.role))
-		cols[1] = max(cols[1], len(r.tok.text), len(fmt.Sprintf("tour.go:%d", r.line)))
-		cols[2] = max(cols[2], len(r.tok.tokenType+" "+strings.Join(r.tok.modifiers, " ")))
-		zed := fmt.Sprintf("Zed     #%d ", r.zed+1) + ruleText(zedRules[r.zed])
-		cols[3] = max(cols[3], len("VS Code "+r.vscode.selector+":go"), len(zed))
+		spans, _ := codeRow(palette, r.toks)
+		cols[0] = max(cols[0], 2+len(r.example.role))
+		cols[1] = max(cols[1], spansLen(spans), chipsLen(r.tok()))
+		cols[2] = max(cols[2], len("VS Code "+r.vscode.selector+":go"),
+			len(fmt.Sprintf("Zed     #%d ", r.zed+1)+ruleText(zedRules[r.zed])))
 	}
 	x := make([]float64, len(cols))
 	chars := 0
@@ -186,68 +170,64 @@ func drawFields(palette map[string]string, rows []fieldRow) string {
 	}
 
 	legend := []string{
-		"bright: the modifiers the winning rule uses · amber: put there by the gopls-tint patch",
+		"bright: the modifiers the winning rule uses; dim: sent too, but they don't change the color",
 		"VS Code: the matching rule with the most modifiers wins · Zed: the first matching rule wins, #n is its place",
 	}
 	width := padX*2 + int(float64(max(chars-gap, len(legend[1])))*charWidth)
 	top := titleH + padY + lineHeight
-	height := top + len(rows)*rowH + padY + len(legend)*lineHeight + padY
+	body := 0
+	for _, r := range rows {
+		body += rowLines(r)*lineHeight + rowPad
+	}
+	height := top + body + padY + (len(legend)+len(modLegend))*lineHeight + padY
 
 	var b strings.Builder
-	svgOpen(&b, width, height)
-	fmt.Fprintf(&b, `<rect width="%d" height="%d" rx="8" fill="%s"/>`+"\n", width, height, base["background"])
-	fmt.Fprintf(&b, `<path d="M8 0H%d a8 8 0 0 1 8 8V%dH0V8a8 8 0 0 1 8-8z" fill="%s"/>`+"\n",
-		width-8, titleH, base["title"])
-	fmt.Fprintf(&b, `<text x="%d" y="20" fill="%s">from gopls tokens to editor rules: samples/tour/tour.go</text>`+"\n",
-		padX, base["comment"])
-	fmt.Fprintf(&b, `<text y="%d">`, top-5)
-	for i, h := range []string{"role", "example", "gopls sends", "editor rule"} {
-		writeWords(&b, x[i], []span{{h, base["comment"]}})
+	frame(&b, width, height, "every color in the palette: its example in tour.go, what gopls sends, the winning rule")
+	var head []span
+	for i, h := range headers {
+		head = append(head, span{text: h + strings.Repeat(" ", cols[i]+gap-len(h)), color: base["comment"]})
 	}
-	b.WriteString("</text>\n")
+	textLine(&b, padX, top-5, head)
 
-	for i, r := range rows {
-		y := top + i*rowH
+	y := top
+	for _, r := range rows {
+		fmt.Fprintf(&b, `<line x1="%d" x2="%d" y1="%d" y2="%d" stroke="%s"/>`+"\n", padX, width-padX, y, y, border)
 		first, second := y+lineHeight+2, y+2*lineHeight+2
-		fmt.Fprintf(&b, `<line x1="%d" x2="%d" y1="%d" y2="%d" stroke="%s"/>`+"\n", padX, width-padX, y, y, base["title"])
-		color := palette[r.role]
-		fmt.Fprintf(&b, `<rect x="%d" y="%d" width="11" height="11" rx="2" fill="%s"/>`+"\n", padX, first-10, color)
+		role := r.example.role
+		swatch(&b, padX, first, palette[role])
 
-		used := slices.Concat(strings.Split(r.vscode.selector, ".")[1:], zedRules[r.zed].modifiers)
-		sends := []span{{r.tok.tokenType + " ", bright}}
-		for _, m := range r.tok.modifiers {
-			c := dim
-			switch patch := patchModifier(m, r.tok.modifiers); {
-			case patch && slices.Contains(used, m):
-				c = amber
-			case patch:
-				c = dimAmber
-			case slices.Contains(used, m):
-				c = bright
-			}
-			sends = append(sends, span{m + " ", c})
+		spans, at := codeRow(palette, r.toks)
+		for _, k := range r.hits {
+			box(&b, x[1]+float64(at[k])*charWidth, first, len([]rune(r.toks[k].text)))
 		}
+		textLine(&b, x[0]+2*charWidth, first, []span{{text: role, color: palette[role]}})
+		textLine(&b, x[1], first, spans)
+		textLine(&b, x[2], first, []span{{text: "VS Code ", color: prose},
+			{text: r.vscode.selector + ":go", color: base["text"]}})
 
-		fmt.Fprintf(&b, `<text y="%d">`, first)
-		writeWords(&b, x[0]+2*charWidth, []span{{r.role, color}})
-		writeWords(&b, x[1], []span{{r.tok.text, tokenColor(palette, r.tok.tokenType, r.tok.modifiers)}})
-		writeWords(&b, x[2], sends)
-		writeWords(&b, x[3], []span{{"VS Code ", base["comment"]}, {r.vscode.selector + ":go", base["text"]}})
-		b.WriteString("</text>\n")
-
-		fmt.Fprintf(&b, `<text y="%d">`, second)
-		writeWords(&b, x[0]+2*charWidth, []span{{palette[r.role], base["comment"]}})
-		writeWords(&b, x[1], []span{{fmt.Sprintf("tour.go:%d", r.line), base["comment"]}})
-		writeWords(&b, x[3], []span{{"Zed     ", base["comment"]}, {fmt.Sprintf("#%d ", r.zed+1), base["comment"]},
-			{ruleText(zedRules[r.zed]), base["text"]}})
-		b.WriteString("</text>\n")
+		textLine(&b, x[0]+2*charWidth, second, []span{{text: palette[role], color: base["comment"]}})
+		writeChips(&b, x[1], second, r.tok(), usedBy(slices.Concat(strings.Split(r.vscode.selector, ".")[1:],
+			zedRules[r.zed].modifiers)))
+		textLine(&b, x[2], second, []span{{text: fmt.Sprintf("Zed     #%d ", r.zed+1), color: prose},
+			{text: ruleText(zedRules[r.zed]), color: base["text"]}})
+		if r.example.note != "" {
+			textLine(&b, x[1], second+lineHeight, wrap(markup(r.example.note), cols[1])[0])
+		}
+		y += rowLines(r)*lineHeight + rowPad
 	}
 
+	baseline := top + body + padY + lineHeight - 5
+	writeModLegend(&b, padX, baseline, chipUsed)
 	for i, l := range legend {
-		fmt.Fprintf(&b, `<text y="%d">`, top+len(rows)*rowH+padY+(i+1)*lineHeight-5)
-		writeWords(&b, padX, []span{{l, base["comment"]}})
-		b.WriteString("</text>\n")
+		textLine(&b, padX, baseline+(len(modLegend)+i)*lineHeight, []span{{text: l, color: prose}})
 	}
 	b.WriteString("</svg>\n")
 	return b.String()
+}
+
+func rowLines(r fieldRow) int {
+	if r.example.note != "" {
+		return 3
+	}
+	return 2
 }

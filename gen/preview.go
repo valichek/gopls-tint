@@ -36,6 +36,7 @@ var tokenMark = regexp.MustCompile(`/\*⇒(\d+),(\w+),\[([^\]]*)\]\*/`)
 type span struct {
 	text  string
 	color string
+	bold  bool
 }
 
 func writePreviews(palette map[string]string, roles []string) error {
@@ -55,6 +56,10 @@ func writePreviews(palette map[string]string, roles []string) error {
 			return err
 		}
 
+		if filepath.Base(filepath.Dir(golden)) == "tour" {
+			continue
+		}
+
 		name := strings.TrimSuffix(filepath.Base(golden), ".golden")
 		svg := codePreview(palette, name, string(data))
 		err = os.WriteFile(filepath.Join("preview", strings.TrimSuffix(name, ".go")+".svg"), []byte(svg), 0o644)
@@ -68,13 +73,7 @@ func writePreviews(palette map[string]string, roles []string) error {
 		return err
 	}
 
-	var fields string
-	fields, err = fieldsPreview(palette, roles, filepath.Join("samples", "tour", "tour.go.golden"))
-	if err != nil {
-		return err
-	}
-
-	return os.WriteFile(filepath.Join("preview", "fields.svg"), []byte(fields), 0o644)
+	return writeTour(palette, roles)
 }
 
 func codePreview(palette map[string]string, name, golden string) string {
@@ -93,11 +92,7 @@ func codePreview(palette map[string]string, name, golden string) string {
 	width := padX*2 + int(float64(cols)*charWidth)
 	height := titleH + padY*2 + len(rows)*lineHeight
 	var b strings.Builder
-	svgOpen(&b, width, height)
-	fmt.Fprintf(&b, `<rect width="%d" height="%d" rx="8" fill="%s"/>`+"\n", width, height, base["background"])
-	fmt.Fprintf(&b, `<path d="M8 0H%d a8 8 0 0 1 8 8V%dH0V8a8 8 0 0 1 8-8z" fill="%s"/>`+"\n",
-		width-8, titleH, base["title"])
-	fmt.Fprintf(&b, `<text x="%d" y="20" fill="%s">%s</text>`+"\n", padX, base["comment"], html.EscapeString(name))
+	frame(&b, width, height, name)
 	for i, row := range rows {
 		fmt.Fprintf(&b, `<text y="%d">`, titleH+padY+(i+1)*lineHeight-5)
 		writeWords(&b, padX, row)
@@ -121,8 +116,12 @@ func writeWords(b *strings.Builder, x float64, row []span) {
 			for j < len(runes) && runes[j] != ' ' {
 				j++
 			}
-			fmt.Fprintf(b, `<tspan x="%.1f" textLength="%.1f" lengthAdjust="spacingAndGlyphs" fill="%s">%s</tspan>`,
-				x+float64(col+i)*charWidth, float64(j-i)*charWidth, s.color, html.EscapeString(string(runes[i:j])))
+			weight := ""
+			if s.bold {
+				weight = ` font-weight="bold"`
+			}
+			fmt.Fprintf(b, `<tspan x="%.1f" textLength="%.1f" lengthAdjust="spacingAndGlyphs" fill="%s"%s>%s</tspan>`,
+				x+float64(col+i)*charWidth, float64(j-i)*charWidth, s.color, weight, html.EscapeString(string(runes[i:j])))
 			i = j
 		}
 		col += len(runes)
@@ -165,7 +164,7 @@ func tokenSpans(palette map[string]string, line string) []span {
 		if t.tokenType != "" {
 			color = tokenColor(palette, t.tokenType, t.modifiers)
 		}
-		spans = append(spans, span{t.text, color})
+		spans = append(spans, span{text: t.text, color: color})
 	}
 	return spans
 }
@@ -210,6 +209,15 @@ func palettePreview(palette map[string]string, roles []string) string {
 	}
 	b.WriteString("</svg>\n")
 	return b.String()
+}
+
+// frame draws the window every preview sits in: background, title bar and title
+func frame(b *strings.Builder, width, height int, title string) {
+	svgOpen(b, width, height)
+	fmt.Fprintf(b, `<rect width="%d" height="%d" rx="8" fill="%s"/>`+"\n", width, height, base["background"])
+	fmt.Fprintf(b, `<path d="M8 0H%d a8 8 0 0 1 8 8V%dH0V8a8 8 0 0 1 8-8z" fill="%s"/>`+"\n",
+		width-8, titleH, base["title"])
+	fmt.Fprintf(b, `<text x="%d" y="20" fill="%s">%s</text>`+"\n", padX, base["comment"], html.EscapeString(title))
 }
 
 func svgOpen(b *strings.Builder, width, height int) {

@@ -42,36 +42,73 @@ To go back to the regular gopls, remove `go.alternateTools` (VS Code) or `lsp.go
 
 ## How colors are chosen
 
-gopls sends every name as a token type with a set of modifiers. The editor colors it with a rule that matches the
-type and some of those modifiers:
+gopls sends each name as a token type plus a set of modifiers, and no colors. The editor picks a color with a rule that
+matches the type and some of those modifiers. Every drawing in this section is gopls-tint's real output on one example
+file, [`samples/tour/tour.go`](samples/tour/tour.go), and `go run ./gen` fails if VS Code and Zed would pick different
+colors for any name in it.
 
-- VS Code takes the matching rule that names the most modifiers. Two equally specific matches would be ambiguous, so
-  the settings spell out combined rules such as `variable.readonly.static.shadowing`.
-- Zed takes the first matching rule in its list, so the more specific rules come first. Its rules apply to every
-  language, not only Go.
+![How a name gets its color: source, gopls's token, the editor rule, the palette color](preview/flow.svg)
 
-`samples/tour/tour.go` has a name for every color, with a note on each line that has something to show.
-[`samples/tour/tour.go.golden`](samples/tour/tour.go.golden) is what gopls-tint sends for it: every token with its
-type and modifiers.
+### The example file
 
-![tour.go in gopls-tint colors](preview/tour.svg)
+It has a name for every color in the palette. The notes say why each name gets its color; the bands mark the `for`
+block, whose names are `scoped`, and where the inner `w` hides the loop's `w`.
 
-For each color: the example name, what gopls sends for it, and the rule that wins in each editor. `go run ./gen` draws
-this table and fails if VS Code and Zed would pick different colors for any row.
+![tour.go in gopls-tint colors, with a note on each line](preview/tour.svg)
 
-![From gopls tokens to editor rules](preview/fields.svg)
+### What gopls sends for it
 
-The settings that make it work:
+Every token, line by line: the text, its token type, then its modifiers. Keywords and operators are dimmed: gopls sends
+them too, but the palette leaves them to the theme. The raw output is
+[`samples/tour/tour.go.golden`](samples/tour/tour.go.golden), which CI compares with a fresh run of the patched gopls.
 
-| Setting | What it does |
+![Every token gopls-tint sends for tour.go](preview/sends.svg)
+
+### Every color in the palette
+
+One name per color: its line in the example, what gopls sends for it, and the rule that wins in each editor. Bright
+modifiers are the ones the winning rule uses; the others are sent too but don't change the color.
+
+![Every palette color with its example, gopls's token and the winning rules](preview/fields.svg)
+
+### How each editor picks a rule
+
+- **VS Code:** a rule matches when its type is the token's and all its modifiers are on the token. The match with the
+  most modifiers wins. Two equally specific matches would be unpredictable, so the settings spell out combined rules
+  such as `variable.readonly.static.shadowing`.
+- **Zed:** rules are tried from the top, and the first one whose type matches and whose modifiers are all on the token
+  wins, so the more specific rules come first. Zed's rules apply to every language, not only Go.
+
+The same token in both editors: `const max = 3` in the example file shadows the built-in `max`.
+
+![Which rules match const max in VS Code and in Zed, and which one wins](preview/rules.svg)
+
+### Every field in the editor configs
+
+`vscode/settings.jsonc`:
+
+| Field | What it does |
 |---|---|
-| VS Code `go.alternateTools.gopls` | The gopls binary the Go extension starts: `gopls-tint` |
-| VS Code `gopls."ui.semanticTokens"` | Asks gopls for semantic tokens |
-| VS Code `editor.semanticTokenColorCustomizations` | Per theme: `rules` maps selectors such as `variable.scoped:go` to colors, `enabled` turns them on |
-| VS Code `editor.tokenColorCustomizations` | Per theme: `textMateRules` color what has no semantic tokens, such as hovers and code before gopls starts |
-| Zed `lsp.gopls.binary.path` | The gopls binary Zed starts |
-| Zed `languages.Go.semantic_tokens` | `"combined"`: gopls's colors on top of Zed's tree-sitter highlighting |
-| Zed `global_lsp_settings.semantic_token_rules` | The rules in order: `token_type`, `token_modifiers` (all must be on the token) and `foreground_color` |
+| `go.alternateTools.gopls` | Which gopls binary the Go extension starts: `gopls-tint` instead of the regular gopls |
+| `gopls."ui.semanticTokens"` | Asks gopls to send semantic tokens |
+| `editor.semanticTokenColorCustomizations` | Colors for semantic tokens, set per theme: `"[Darcula (IntelliJ)]"` |
+| &nbsp;&nbsp;`enabled` | Turns semantic coloring on for that theme |
+| &nbsp;&nbsp;`rules` | `type.modifier.modifier:go` → color; `:go` limits a rule to Go files |
+| `editor.tokenColorCustomizations` | Colors for the grammar-based (TextMate) highlighting, also per theme |
+| &nbsp;&nbsp;`textMateRules` | Used where there are no semantic tokens: hovers, and before gopls has started. `string.quoted.double.go` and `string.quoted.raw.go` get `string`, `variable.parameter.go` gets `parameter`, `variable.other.property.go` gets `field`, `entity.name.function.go` gets `exportedFunction` |
+
+`zed/settings.jsonc`:
+
+| Field | What it does |
+|---|---|
+| `lsp.gopls.binary.path` | Which gopls binary Zed starts: `gopls-tint` |
+| `languages.Go.semantic_tokens` | `"combined"`: gopls's colors on top of Zed's tree-sitter highlighting |
+| `global_lsp_settings.semantic_token_rules` | An ordered list; the first matching rule wins. It applies to every language, not only Go |
+| &nbsp;&nbsp;`token_type` | The token type the rule matches: `variable`, `type`, `function`… |
+| &nbsp;&nbsp;`token_modifiers` | Modifiers that must all be on the token; leave it out to match any |
+| &nbsp;&nbsp;`foreground_color` | The color to use |
+
+Both files are generated by `go run ./gen` from `palette.json`: change a color there, not in the configs.
 
 ## What the patch changes
 
