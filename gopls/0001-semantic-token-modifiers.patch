@@ -1,20 +1,20 @@
-From a2c9631f14747fc77005ce9cc01b797f7a4e43b4 Mon Sep 17 00:00:00 2001
+From b42e45b0034a9fcd257c1a4295fe891751718346 Mon Sep 17 00:00:00 2001
 From: Valiantsin Luchko <7127622+valichek@users.noreply.github.com>
 Date: Tue, 8 Dec 2026 00:31:54 +0100
 Subject: [PATCH] gopls: semantic token modifiers for gopls-tint
 
 Add exported, receiver and scoped modifiers and static on package-level constants,
-send shadowing on every use of a shadowing variable and no token for the blank
+send shadowing on every use of a shadowing symbol and no token for the blank
 identifier, send every legend modifier even when the client did not list it, and
 send an import path whole as a string token (an alias stays a namespace).
 ---
- gopls/internal/golang/semtok.go          | 97 ++++++++++++++++--------
- gopls/internal/protocol/semtok/semtok.go |  6 ++
- gopls/internal/settings/settings.go      |  9 ++-
- 3 files changed, 81 insertions(+), 31 deletions(-)
+ gopls/internal/golang/semtok.go          | 93 +++++++++++++++++++++-----------
+ gopls/internal/protocol/semtok/semtok.go |  6 +++
+ gopls/internal/settings/settings.go      |  9 +++-
+ 3 files changed, 77 insertions(+), 31 deletions(-)
 
 diff --git a/gopls/internal/golang/semtok.go b/gopls/internal/golang/semtok.go
-index e87a38721..f4ed53895 100644
+index e87a387212..07c181088c 100644
 --- a/gopls/internal/golang/semtok.go
 +++ b/gopls/internal/golang/semtok.go
 @@ -114,8 +114,9 @@ type tokenVisitor struct {
@@ -74,7 +74,7 @@ index e87a38721..f4ed53895 100644
  		}
  		return semtok.TokVariable, mods
  
-@@ -623,6 +639,46 @@ func (tv *tokenVisitor) appendObjectModifiers(mods []semtok.Modifier, obj types.
+@@ -623,6 +639,42 @@ func (tv *tokenVisitor) appendObjectModifiers(mods []semtok.Modifier, obj types.
  	panic(obj)
  }
  
@@ -105,23 +105,19 @@ index e87a38721..f4ed53895 100644
 +	return !tv.funcScopes[v.Parent()]
 +}
 +
-+// refersToShadowing reports whether a use refers to a local variable or parameter whose declaration shadows another
-+func refersToShadowing(obj types.Object) bool {
-+	v, ok := obj.(*types.Var)
-+	if !ok || v.Kind() == types.PackageVar || v.Kind() == types.FieldVar {
++// isShadowingSymbol reports whether obj shadows a declaration of the same name from an enclosing scope
++func isShadowingSymbol(obj types.Object) bool {
++	if obj.Parent() == nil || obj.Parent().Parent() == nil {
 +		return false
 +	}
-+	if v.Parent() == nil || v.Parent().Parent() == nil {
-+		return false
-+	}
-+	outer, _ := v.Parent().Parent().LookupParent(v.Name(), v.Pos())
++	outer, _ := obj.Parent().Parent().LookupParent(obj.Name(), obj.Pos())
 +	return outer != nil
 +}
 +
  // appendTypeModifiers appends optional modifiers that describe the top-level
  // type constructor of t: "pointer", "map", etc.
  func appendTypeModifiers(mods []semtok.Modifier, t types.Type) []semtok.Modifier {
-@@ -717,6 +773,10 @@ func (tv *tokenVisitor) ident(id *ast.Ident) {
+@@ -717,6 +769,10 @@ func (tv *tokenVisitor) ident(id *ast.Ident) {
  		obj  types.Object
  		ok   bool
  	)
@@ -132,16 +128,16 @@ index e87a38721..f4ed53895 100644
  	if obj, _ = tv.info.Defs[id]; obj != nil {
  		// definition
  		mods = append(mods, semtok.ModDefinition)
-@@ -733,7 +793,7 @@ func (tv *tokenVisitor) ident(id *ast.Ident) {
+@@ -733,7 +789,7 @@ func (tv *tokenVisitor) ident(id *ast.Ident) {
  		return
  	}
  
 -	if tv.isShadowing(id) {
-+	if tv.isShadowing(id) || (ok && refersToShadowing(obj)) {
++	if tv.isShadowing(id) || (ok && isShadowingSymbol(obj)) {
  		mods = append(mods, semtok.ModShadowing)
  	}
  
-@@ -920,37 +980,14 @@ func (tv *tokenVisitor) findKeyword(keyword string, start, end token.Pos) token.
+@@ -920,37 +976,14 @@ func (tv *tokenVisitor) findKeyword(keyword string, start, end token.Pos) token.
  }
  
  func (tv *tokenVisitor) importSpec(spec *ast.ImportSpec) {
@@ -182,7 +178,7 @@ index e87a38721..f4ed53895 100644
  
  // errorf logs an error and reports a bug.
 diff --git a/gopls/internal/protocol/semtok/semtok.go b/gopls/internal/protocol/semtok/semtok.go
-index f384f36ba..d7f279193 100644
+index f384f36baa..d7f2791937 100644
 --- a/gopls/internal/protocol/semtok/semtok.go
 +++ b/gopls/internal/protocol/semtok/semtok.go
 @@ -122,6 +122,9 @@ const (
@@ -206,7 +202,7 @@ index f384f36ba..d7f279193 100644
  
  // Encode returns the LSP encoding of a sequence of tokens.
 diff --git a/gopls/internal/settings/settings.go b/gopls/internal/settings/settings.go
-index 4ec5c400e..54c824303 100644
+index 4ec5c400ed..54c8243033 100644
 --- a/gopls/internal/settings/settings.go
 +++ b/gopls/internal/settings/settings.go
 @@ -1572,7 +1572,7 @@ func (o *Options) setOne(name string, value any) (applied []CounterPath, _ error

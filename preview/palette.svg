@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="636" height="268" viewBox="0 0 636 268" font-family="&#39;JetBrains Mono&#39;, Menlo, Consolas, &#39;DejaVu Sans Mono&#39;, monospace" font-size="13" xml:space="preserve">
+<svg xmlns="http://www.w3.org/2000/svg" width="636" height="268" viewBox="0 0 636 268" font-family="&#39;JetBrains Mono&#39;, Menlo, Consolas, &#39;DejaVu Sans Mono&#39;, monospace" font-size="13" style="font-variant-ligatures: none" xml:space="preserve">
 <rect width="636" height="268" rx="8" fill="#2B2B2B"/>
 <text x="18" y="29"><tspan fill="#FCE6A3">exportedFunction</tspan><tspan x="218" fill="#808080">#FCE6A3</tspan></text>
 <text x="18" y="49"><tspan fill="#FE9521">function</tspan><tspan x="218" fill="#808080">#FE9521</tspan></text>

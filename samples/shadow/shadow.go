@@ -18,7 +18,14 @@ func (c *Counter) Add(words []string) int {
 			added++
 		}
 	}
-	c.count += added
+	c.count = min(c.count+added, Limit)
 	registry[c.Name] = c
 	return c.count
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }

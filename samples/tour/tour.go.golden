@@ -1,0 +1,50 @@
+/*⇒7,keyword,[]*/package /*⇒4,namespace,[]*/tour
+
+/*⇒6,keyword,[]*/import (
+	/*⇒5,string,[]*/"fmt" /*⇒37,comment,[]*/// an import path is one string token
+	/*⇒9,string,[]*/"strings"
+)
+
+/*⇒4,keyword,[]*/type /*⇒5,type,[definition interface exported]*/Store /*⇒9,keyword,[]*/interface{ /*⇒3,method,[definition signature exported]*/Get(/*⇒2,parameter,[definition string]*/id /*⇒2,type,[string exported]*/ID) /*⇒1,operator,[]*/*/*⇒7,type,[struct exported]*/Counter } /*⇒45,comment,[]*/// exported interface with an exported method
+
+/*⇒4,keyword,[]*/type /*⇒5,type,[definition interface]*/store /*⇒9,keyword,[]*/interface{ /*⇒3,method,[definition signature]*/get() /*⇒3,type,[defaultLibrary number]*/int } /*⇒12,comment,[]*/// interface
+
+/*⇒4,keyword,[]*/type /*⇒7,type,[definition struct exported]*/Counter /*⇒6,keyword,[]*/struct { /*⇒18,comment,[]*/// exported struct
+	/*⇒4,property,[definition string exported]*/Name  /*⇒6,type,[defaultLibrary string]*/string /*⇒17,comment,[]*/// exported field
+	/*⇒5,property,[definition number]*/count /*⇒3,type,[defaultLibrary number]*/int    /*⇒8,comment,[]*/// field
+}
+
+/*⇒4,keyword,[]*/type /*⇒7,type,[definition struct]*/counter /*⇒6,keyword,[]*/struct{ /*⇒1,property,[definition number]*/n /*⇒3,type,[defaultLibrary number]*/int } /*⇒9,comment,[]*/// struct
+
+/*⇒4,keyword,[]*/type /*⇒2,type,[definition string exported]*/ID /*⇒6,type,[defaultLibrary string]*/string /*⇒74,comment,[]*/// other type definition: only structs and interfaces have exported colors
+
+/*⇒5,keyword,[]*/const /*⇒5,variable,[definition readonly static number exported]*/Limit = /*⇒2,number,[]*/10 /*⇒28,comment,[]*/// exported package constant
+
+/*⇒5,keyword,[]*/const /*⇒5,variable,[definition readonly static number]*/limit = /*⇒1,number,[]*/5 /*⇒19,comment,[]*/// package constant
+
+/*⇒3,keyword,[]*/var /*⇒8,variable,[definition static map exported]*/Registry = /*⇒3,keyword,[]*/map[/*⇒2,type,[string exported]*/ID]/*⇒1,operator,[]*/*/*⇒7,type,[struct exported]*/Counter{} /*⇒28,comment,[]*/// exported package variable
+
+/*⇒3,keyword,[]*/var /*⇒8,variable,[definition static map]*/registry = /*⇒3,keyword,[]*/map[/*⇒6,type,[defaultLibrary string]*/string]/*⇒3,type,[defaultLibrary number]*/int{} /*⇒19,comment,[]*/// package variable
+
+/*⇒4,keyword,[]*/func (/*⇒1,parameter,[definition pointer receiver]*/c /*⇒1,operator,[]*/*/*⇒7,type,[struct exported]*/Counter) /*⇒3,method,[definition signature exported]*/Add(/*⇒5,parameter,[definition slice]*/words []/*⇒6,type,[defaultLibrary string]*/string) /*⇒3,type,[defaultLibrary number]*/int { /*⇒39,comment,[]*/// c is the receiver, words a parameter
+	/*⇒5,keyword,[]*/const /*⇒4,variable,[definition readonly number]*/step = /*⇒1,number,[]*/1            /*⇒17,comment,[]*/// local constant
+	/*⇒5,variable,[definition number]*/added /*⇒2,operator,[]*/:= /*⇒1,number,[]*/0                /*⇒51,comment,[]*/// declared at the function's top level: not scoped
+	/*⇒3,keyword,[]*/for _, /*⇒1,variable,[definition string scoped]*/w := /*⇒5,keyword,[]*/range /*⇒5,parameter,[slice]*/words { /*⇒58,comment,[]*/// w is declared by the for: scoped, it ends with the loop
+		/*⇒2,keyword,[]*/if /*⇒1,variable,[definition string shadowing scoped]*/w /*⇒2,operator,[]*/:= /*⇒7,namespace,[]*/strings./*⇒9,function,[signature exported]*/TrimSpace(/*⇒1,variable,[string scoped]*/w); /*⇒1,variable,[string shadowing scoped]*/w /*⇒2,operator,[]*/!= /*⇒2,string,[]*/"" { /*⇒51,comment,[]*/// the inner w shadows the loop's w, at both places
+			/*⇒5,variable,[number]*/added /*⇒2,operator,[]*/+= /*⇒4,variable,[readonly number]*/step
+		}
+	}
+	/*⇒1,parameter,[pointer receiver]*/c./*⇒5,property,[number]*/count /*⇒1,operator,[]*/= /*⇒3,function,[signature shadowing]*/min(/*⇒1,parameter,[pointer receiver]*/c./*⇒5,property,[number]*/count/*⇒1,operator,[]*/+/*⇒5,variable,[number]*/added, /*⇒5,variable,[readonly static number exported]*/Limit) /*⇒60,comment,[]*/// min below shadows the built-in, so this use is marked too
+	/*⇒6,keyword,[]*/return /*⇒3,function,[defaultLibrary]*/len(/*⇒5,parameter,[slice]*/words)                   /*⇒18,comment,[]*/// len is built in
+}
+
+/*⇒4,keyword,[]*/func /*⇒5,function,[definition signature exported]*/Print(/*⇒1,parameter,[definition pointer]*/c /*⇒1,operator,[]*/*/*⇒7,type,[struct exported]*/Counter) { /*⇒3,namespace,[]*/fmt./*⇒7,function,[signature exported]*/Println(/*⇒1,parameter,[pointer]*/c./*⇒4,property,[string exported]*/Name) } /*⇒38,comment,[]*/// exported function; fmt is a package
+
+/*⇒4,keyword,[]*/func /*⇒5,function,[definition signature]*/total() /*⇒3,type,[defaultLibrary number]*/int { /*⇒6,keyword,[]*/return /*⇒5,variable,[readonly static number]*/limit /*⇒1,operator,[]*/+ /*⇒3,function,[defaultLibrary]*/len(/*⇒8,variable,[static map]*/registry) } /*⇒11,comment,[]*/// function
+
+/*⇒4,keyword,[]*/func /*⇒3,function,[definition signature shadowing]*/min(/*⇒1,parameter,[definition number]*/a, /*⇒1,parameter,[definition number]*/b /*⇒3,type,[defaultLibrary number]*/int) /*⇒3,type,[defaultLibrary number]*/int { /*⇒27,comment,[]*/// shadows the built-in min
+	/*⇒2,keyword,[]*/if /*⇒1,parameter,[number]*/a /*⇒1,operator,[]*/< /*⇒1,parameter,[number]*/b {
+		/*⇒6,keyword,[]*/return /*⇒1,parameter,[number]*/a
+	}
+	/*⇒6,keyword,[]*/return /*⇒1,parameter,[number]*/b
+}

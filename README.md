@@ -40,6 +40,39 @@ You need Go and git.
 
 To go back to the regular gopls, remove `go.alternateTools` (VS Code) or `lsp.gopls.binary` (Zed).
 
+## How colors are chosen
+
+gopls sends every name as a token type with a set of modifiers. The editor colors it with a rule that matches the
+type and some of those modifiers:
+
+- VS Code takes the matching rule that names the most modifiers. Two equally specific matches would be ambiguous, so
+  the settings spell out combined rules such as `variable.readonly.static.shadowing`.
+- Zed takes the first matching rule in its list, so the more specific rules come first. Its rules apply to every
+  language, not only Go.
+
+`samples/tour/tour.go` has a name for every color, with a note on each line that has something to show.
+[`samples/tour/tour.go.golden`](samples/tour/tour.go.golden) is what gopls-tint sends for it: every token with its
+type and modifiers.
+
+![tour.go in gopls-tint colors](preview/tour.svg)
+
+For each color: the example name, what gopls sends for it, and the rule that wins in each editor. `go run ./gen` draws
+this table and fails if VS Code and Zed would pick different colors for any row.
+
+![From gopls tokens to editor rules](preview/fields.svg)
+
+The settings that make it work:
+
+| Setting | What it does |
+|---|---|
+| VS Code `go.alternateTools.gopls` | The gopls binary the Go extension starts: `gopls-tint` |
+| VS Code `gopls."ui.semanticTokens"` | Asks gopls for semantic tokens |
+| VS Code `editor.semanticTokenColorCustomizations` | Per theme: `rules` maps selectors such as `variable.scoped:go` to colors, `enabled` turns them on |
+| VS Code `editor.tokenColorCustomizations` | Per theme: `textMateRules` color what has no semantic tokens, such as hovers and code before gopls starts |
+| Zed `lsp.gopls.binary.path` | The gopls binary Zed starts |
+| Zed `languages.Go.semantic_tokens` | `"combined"`: gopls's colors on top of Zed's tree-sitter highlighting |
+| Zed `global_lsp_settings.semantic_token_rules` | The rules in order: `token_type`, `token_modifiers` (all must be on the token) and `foreground_color` |
+
 ## What the patch changes
 
 | Change | Why |
@@ -48,7 +81,7 @@ To go back to the regular gopls, remove `go.alternateTools` (VS Code) or `lsp.go
 | A `receiver` modifier on method receivers | Receivers and parameters get different colors |
 | A `scoped` modifier on variables declared in a nested block (`if`, `for`, `switch`, `{}`) | Short-lived variables get their own color |
 | `static` on package-level constants, as gopls already does for package-level variables | Package constants and local constants get different colors |
-| `shadowing` on every use of a shadowing variable, not only on its declaration | The color follows the variable |
+| `shadowing` on every use of a shadowing name, not only on its declaration, which also carries `definition` | The color follows the variable |
 | No token for the blank identifier `_` | It keeps the editor's text color |
 | An import path is one `string` token; an alias stays a `namespace` | `"fmt"` is colored as the string it is |
 | Every modifier is sent, even ones the editor didn't list | Zed lists only the standard modifiers, so it would get none of the above |
@@ -60,8 +93,9 @@ The patch is `gopls/0001-semantic-token-modifiers.patch`.
 The goal is to need no patch:
 
 - `exported`: discussed in [golang/go#51154](https://github.com/golang/go/issues/51154).
-- `receiver`, `scoped` and `static` on constants: not proposed yet.
-- `shadowing` on uses: a possible follow-up to [golang/go#75368](https://github.com/golang/go/issues/75368).
+- `receiver`, `scoped` and `static` on constants: proposed in [golang/go#83866](https://github.com/golang/go/issues/83866).
+- `shadowing` on uses: agreed in [golang/go#83866](https://github.com/golang/go/issues/83866), as a property of the
+  shadowing name, so every use is marked and the declaration is the one that also has `definition`.
 - The import path as a string: kept in this patch only, because gopls marks the package name inside the path on
   purpose.
 - Sending modifiers the editor didn't list: gopls sends only what the editor lists

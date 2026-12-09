@@ -18,7 +18,14 @@
 			/*⇒5,variable,[number]*/added/*⇒2,operator,[]*/++
 		}
 	}
-	/*⇒1,parameter,[pointer receiver]*/c./*⇒5,property,[number]*/count /*⇒2,operator,[]*/+= /*⇒5,variable,[number]*/added
+	/*⇒1,parameter,[pointer receiver]*/c./*⇒5,property,[number]*/count /*⇒1,operator,[]*/= /*⇒3,function,[signature shadowing]*/min(/*⇒1,parameter,[pointer receiver]*/c./*⇒5,property,[number]*/count/*⇒1,operator,[]*/+/*⇒5,variable,[number]*/added, /*⇒5,variable,[readonly static number exported]*/Limit)
 	/*⇒8,variable,[static map]*/registry[/*⇒1,parameter,[pointer receiver]*/c./*⇒4,property,[string exported]*/Name] /*⇒1,operator,[]*/= /*⇒1,parameter,[pointer receiver]*/c
 	/*⇒6,keyword,[]*/return /*⇒1,parameter,[pointer receiver]*/c./*⇒5,property,[number]*/count
+}
+
+/*⇒4,keyword,[]*/func /*⇒3,function,[definition signature shadowing]*/min(/*⇒1,parameter,[definition number]*/a, /*⇒1,parameter,[definition number]*/b /*⇒3,type,[defaultLibrary number]*/int) /*⇒3,type,[defaultLibrary number]*/int {
+	/*⇒2,keyword,[]*/if /*⇒1,parameter,[number]*/a /*⇒1,operator,[]*/< /*⇒1,parameter,[number]*/b {
+		/*⇒6,keyword,[]*/return /*⇒1,parameter,[number]*/a
+	}
+	/*⇒6,keyword,[]*/return /*⇒1,parameter,[number]*/b
 }
