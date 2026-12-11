@@ -4,7 +4,7 @@
   "receiver": "#FFEF52",
   "parameter": "#A57FE4",
   "localVariable": "#56AFE7",
-  "scopedVariable": "#31D8E1",
+  "blockLocalVariable": "#31D8E1",
   "shadowingVariable": "#59FEBE",
   "packageVariable": "#B287B9",
   "exportedPackageVariable": "#A57FE4",

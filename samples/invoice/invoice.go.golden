@@ -18,8 +18,8 @@
 
 /*⇒4,keyword,[]*/func (/*⇒3,parameter,[definition pointer receiver]*/inv /*⇒1,operator,[]*/*/*⇒7,type,[struct exported]*/Invoice) /*⇒3,method,[definition signature exported]*/Pay(/*⇒6,parameter,[definition number]*/amount /*⇒3,type,[defaultLibrary number]*/int) /*⇒5,type,[defaultLibrary interface]*/error {
 	/*⇒5,variable,[definition number]*/total /*⇒2,operator,[]*/:= /*⇒3,parameter,[pointer receiver]*/inv./*⇒6,property,[number]*/amount /*⇒1,operator,[]*/+ /*⇒6,parameter,[number]*/amount
-	/*⇒3,keyword,[]*/for /*⇒1,variable,[definition number scoped]*/i /*⇒2,operator,[]*/:= /*⇒1,number,[]*/0; /*⇒1,variable,[number scoped]*/i /*⇒1,operator,[]*/< /*⇒10,variable,[readonly static number]*/maxRetries; /*⇒1,variable,[number scoped]*/i/*⇒2,operator,[]*/++ {
-		/*⇒2,keyword,[]*/if /*⇒3,variable,[definition interface scoped]*/err /*⇒2,operator,[]*/:= /*⇒6,function,[signature]*/charge(/*⇒5,variable,[number]*/total, /*⇒3,parameter,[pointer receiver]*/inv./*⇒8,property,[string]*/currency); /*⇒3,variable,[interface scoped]*/err /*⇒2,operator,[]*/== /*⇒3,variable,[readonly defaultLibrary]*/nil {
+	/*⇒3,keyword,[]*/for /*⇒1,variable,[definition number blockLocal]*/i /*⇒2,operator,[]*/:= /*⇒1,number,[]*/0; /*⇒1,variable,[number blockLocal]*/i /*⇒1,operator,[]*/< /*⇒10,variable,[readonly static number]*/maxRetries; /*⇒1,variable,[number blockLocal]*/i/*⇒2,operator,[]*/++ {
+		/*⇒2,keyword,[]*/if /*⇒3,variable,[definition interface blockLocal]*/err /*⇒2,operator,[]*/:= /*⇒6,function,[signature]*/charge(/*⇒5,variable,[number]*/total, /*⇒3,parameter,[pointer receiver]*/inv./*⇒8,property,[string]*/currency); /*⇒3,variable,[interface blockLocal]*/err /*⇒2,operator,[]*/== /*⇒3,variable,[readonly defaultLibrary]*/nil {
 			/*⇒6,keyword,[]*/return /*⇒3,variable,[readonly defaultLibrary]*/nil
 		}
 	}

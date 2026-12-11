@@ -5,7 +5,7 @@
   "global_lsp_settings": {
     "semantic_token_rules": [
       { "token_type": "variable", "token_modifiers": ["shadowing"], "foreground_color": "#59FEBE" },
-      { "token_type": "variable", "token_modifiers": ["scoped"], "foreground_color": "#31D8E1" },
+      { "token_type": "variable", "token_modifiers": ["blockLocal"], "foreground_color": "#31D8E1" },
       { "token_type": "variable", "token_modifiers": ["readonly", "defaultLibrary"], "foreground_color": "#CC7832" },
       { "token_type": "variable", "token_modifiers": ["readonly", "static", "exported"], "foreground_color": "#9876AA" },
       { "token_type": "variable", "token_modifiers": ["readonly", "static"], "foreground_color": "#E39BE5" },

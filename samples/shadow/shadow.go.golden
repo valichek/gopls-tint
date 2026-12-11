@@ -13,8 +13,8 @@
 
 /*⇒4,keyword,[]*/func (/*⇒1,parameter,[definition pointer receiver]*/c /*⇒1,operator,[]*/*/*⇒7,type,[struct exported]*/Counter) /*⇒3,method,[definition signature exported]*/Add(/*⇒5,parameter,[definition slice]*/words []/*⇒6,type,[defaultLibrary string]*/string) /*⇒3,type,[defaultLibrary number]*/int {
 	/*⇒5,variable,[definition number]*/added /*⇒2,operator,[]*/:= /*⇒1,number,[]*/0
-	/*⇒3,keyword,[]*/for _, /*⇒1,variable,[definition string scoped]*/w := /*⇒5,keyword,[]*/range /*⇒5,parameter,[slice]*/words {
-		/*⇒2,keyword,[]*/if /*⇒1,variable,[definition string shadowing scoped]*/w /*⇒2,operator,[]*/:= /*⇒7,namespace,[]*/strings./*⇒9,function,[signature exported]*/TrimSpace(/*⇒1,variable,[string scoped]*/w); /*⇒1,variable,[string shadowing scoped]*/w /*⇒2,operator,[]*/!= /*⇒2,string,[]*/"" /*⇒2,operator,[]*/&& /*⇒5,variable,[number]*/added /*⇒1,operator,[]*/< /*⇒5,variable,[readonly static number exported]*/Limit {
+	/*⇒3,keyword,[]*/for _, /*⇒1,variable,[definition string blockLocal]*/w := /*⇒5,keyword,[]*/range /*⇒5,parameter,[slice]*/words {
+		/*⇒2,keyword,[]*/if /*⇒1,variable,[definition string shadowing blockLocal]*/w /*⇒2,operator,[]*/:= /*⇒7,namespace,[]*/strings./*⇒9,function,[signature exported]*/TrimSpace(/*⇒1,variable,[string blockLocal]*/w); /*⇒1,variable,[string shadowing blockLocal]*/w /*⇒2,operator,[]*/!= /*⇒2,string,[]*/"" /*⇒2,operator,[]*/&& /*⇒5,variable,[number]*/added /*⇒1,operator,[]*/< /*⇒5,variable,[readonly static number exported]*/Limit {
 			/*⇒5,variable,[number]*/added/*⇒2,operator,[]*/++
 		}
 	}

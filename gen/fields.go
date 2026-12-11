@@ -21,7 +21,7 @@ var fieldExamples = []fieldExample{
 	{role: "receiver", line: "func (c *Counter) Add", name: "c"},
 	{role: "parameter", line: "func (c *Counter) Add", name: "words"},
 	{role: "localVariable", line: "added := 0", name: "added"},
-	{role: "scopedVariable", line: "for _, w := range", name: "w"},
+	{role: "blockLocalVariable", line: "for _, w := range", name: "w"},
 	{role: "shadowingVariable", line: "if w := strings", name: "w", nth: []int{0, 2},
 		note: "both inner *w*: the declaration and its use"},
 	{role: "packageVariable", line: "var registry", name: "registry"},

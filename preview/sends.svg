@@ -330,60 +330,60 @@
 <text y="875"><tspan x="55.2" textLength="23.4" lengthAdjust="spacingAndGlyphs" fill="#CC7832" font-weight="bold">for</tspan></text>
 <text y="875"><tspan x="86.4" textLength="54.6" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">keyword</tspan></text>
 </g>
-<rect x="153.0" y="860" width="285.0" height="22" rx="5" fill="#232425" stroke="#36383B"/>
+<rect x="153.0" y="860" width="316.2" height="22" rx="5" fill="#232425" stroke="#36383B"/>
 <text y="875"><tspan x="159.0" textLength="7.8" lengthAdjust="spacingAndGlyphs" fill="#31D8E1" font-weight="bold">w</tspan></text>
 <rect x="242.3" y="863" width="83.0" height="16" rx="3" fill="#FFFFFF" fill-opacity="0.05"/>
-<rect x="382.7" y="863" width="51.8" height="16" rx="3" fill="#F0C27A" fill-opacity="0.14"/>
-<text y="875"><tspan x="174.6" textLength="62.4" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">variable</tspan><tspan x="244.8" textLength="78.0" lengthAdjust="spacingAndGlyphs" fill="#A4A8AD">definition</tspan><tspan x="330.6" textLength="46.8" lengthAdjust="spacingAndGlyphs" fill="#6F7378">string</tspan><tspan x="385.2" textLength="46.8" lengthAdjust="spacingAndGlyphs" fill="#FFD88F">scoped</tspan></text>
+<rect x="382.7" y="863" width="83.0" height="16" rx="3" fill="#F0C27A" fill-opacity="0.14"/>
+<text y="875"><tspan x="174.6" textLength="62.4" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">variable</tspan><tspan x="244.8" textLength="78.0" lengthAdjust="spacingAndGlyphs" fill="#A4A8AD">definition</tspan><tspan x="330.6" textLength="46.8" lengthAdjust="spacingAndGlyphs" fill="#6F7378">string</tspan><tspan x="385.2" textLength="78.0" lengthAdjust="spacingAndGlyphs" fill="#FFD88F">blockLocal</tspan></text>
 <g opacity=".45">
-<rect x="444.0" y="860" width="113.4" height="22" rx="5" fill="#232425" stroke="#36383B"/>
-<text y="875"><tspan x="450.0" textLength="39.0" lengthAdjust="spacingAndGlyphs" fill="#CC7832" font-weight="bold">range</tspan></text>
-<text y="875"><tspan x="496.8" textLength="54.6" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">keyword</tspan></text>
+<rect x="475.2" y="860" width="113.4" height="22" rx="5" fill="#232425" stroke="#36383B"/>
+<text y="875"><tspan x="481.2" textLength="39.0" lengthAdjust="spacingAndGlyphs" fill="#CC7832" font-weight="bold">range</tspan></text>
+<text y="875"><tspan x="528.0" textLength="54.6" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">keyword</tspan></text>
 </g>
-<rect x="563.4" y="860" width="175.8" height="22" rx="5" fill="#232425" stroke="#36383B"/>
-<text y="875"><tspan x="569.4" textLength="39.0" lengthAdjust="spacingAndGlyphs" fill="#A57FE4" font-weight="bold">words</tspan></text>
-<text y="875"><tspan x="616.2" textLength="70.2" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">parameter</tspan><tspan x="694.2" textLength="39.0" lengthAdjust="spacingAndGlyphs" fill="#6F7378">slice</tspan></text>
+<rect x="594.6" y="860" width="175.8" height="22" rx="5" fill="#232425" stroke="#36383B"/>
+<text y="875"><tspan x="600.6" textLength="39.0" lengthAdjust="spacingAndGlyphs" fill="#A57FE4" font-weight="bold">words</tspan></text>
+<text y="875"><tspan x="647.4" textLength="70.2" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">parameter</tspan><tspan x="725.4" textLength="39.0" lengthAdjust="spacingAndGlyphs" fill="#6F7378">slice</tspan></text>
 <text y="907"><tspan x="25.8" textLength="15.6" lengthAdjust="spacingAndGlyphs" fill="#606366">35</tspan></text>
 <g opacity=".45">
 <rect x="49.2" y="892" width="90.0" height="22" rx="5" fill="#232425" stroke="#36383B"/>
 <text y="907"><tspan x="55.2" textLength="15.6" lengthAdjust="spacingAndGlyphs" fill="#CC7832" font-weight="bold">if</tspan></text>
 <text y="907"><tspan x="78.6" textLength="54.6" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">keyword</tspan></text>
 </g>
-<rect x="145.2" y="892" width="363.0" height="22" rx="5" fill="#232425" stroke="#36383B"/>
+<rect x="145.2" y="892" width="394.2" height="22" rx="5" fill="#232425" stroke="#36383B"/>
 <text y="907"><tspan x="151.2" textLength="7.8" lengthAdjust="spacingAndGlyphs" fill="#59FEBE" font-weight="bold">w</tspan></text>
 <rect x="234.5" y="895" width="83.0" height="16" rx="3" fill="#FFFFFF" fill-opacity="0.05"/>
 <rect x="374.9" y="895" width="75.2" height="16" rx="3" fill="#59FEBE" fill-opacity="0.10"/>
-<rect x="452.9" y="895" width="51.8" height="16" rx="3" fill="#F0C27A" fill-opacity="0.14"/>
-<text y="907"><tspan x="166.8" textLength="62.4" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">variable</tspan><tspan x="237.0" textLength="78.0" lengthAdjust="spacingAndGlyphs" fill="#A4A8AD">definition</tspan><tspan x="322.8" textLength="46.8" lengthAdjust="spacingAndGlyphs" fill="#6F7378">string</tspan><tspan x="377.4" textLength="70.2" lengthAdjust="spacingAndGlyphs" fill="#59FEBE">shadowing</tspan><tspan x="455.4" textLength="46.8" lengthAdjust="spacingAndGlyphs" fill="#FFD88F">scoped</tspan></text>
+<rect x="452.9" y="895" width="83.0" height="16" rx="3" fill="#F0C27A" fill-opacity="0.14"/>
+<text y="907"><tspan x="166.8" textLength="62.4" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">variable</tspan><tspan x="237.0" textLength="78.0" lengthAdjust="spacingAndGlyphs" fill="#A4A8AD">definition</tspan><tspan x="322.8" textLength="46.8" lengthAdjust="spacingAndGlyphs" fill="#6F7378">string</tspan><tspan x="377.4" textLength="70.2" lengthAdjust="spacingAndGlyphs" fill="#59FEBE">shadowing</tspan><tspan x="455.4" textLength="78.0" lengthAdjust="spacingAndGlyphs" fill="#FFD88F">blockLocal</tspan></text>
 <g opacity=".45">
-<rect x="514.2" y="892" width="97.8" height="22" rx="5" fill="#232425" stroke="#36383B"/>
-<text y="907"><tspan x="520.2" textLength="15.6" lengthAdjust="spacingAndGlyphs" fill="#A9B7C6" font-weight="bold">:=</tspan></text>
-<text y="907"><tspan x="543.6" textLength="62.4" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">operator</tspan></text>
+<rect x="545.4" y="892" width="97.8" height="22" rx="5" fill="#232425" stroke="#36383B"/>
+<text y="907"><tspan x="551.4" textLength="15.6" lengthAdjust="spacingAndGlyphs" fill="#A9B7C6" font-weight="bold">:=</tspan></text>
+<text y="907"><tspan x="574.8" textLength="62.4" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">operator</tspan></text>
 </g>
-<rect x="618.0" y="892" width="144.6" height="22" rx="5" fill="#232425" stroke="#36383B"/>
-<text y="907"><tspan x="624.0" textLength="54.6" lengthAdjust="spacingAndGlyphs" fill="#97AE68" font-weight="bold">strings</tspan></text>
-<text y="907"><tspan x="686.4" textLength="70.2" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">namespace</tspan></text>
+<rect x="649.2" y="892" width="144.6" height="22" rx="5" fill="#232425" stroke="#36383B"/>
+<text y="907"><tspan x="655.2" textLength="54.6" lengthAdjust="spacingAndGlyphs" fill="#97AE68" font-weight="bold">strings</tspan></text>
+<text y="907"><tspan x="717.6" textLength="70.2" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">namespace</tspan></text>
 <rect x="49.2" y="918" width="300.6" height="22" rx="5" fill="#232425" stroke="#36383B"/>
 <text y="933"><tspan x="55.2" textLength="70.2" lengthAdjust="spacingAndGlyphs" fill="#FCE6A3" font-weight="bold">TrimSpace</tspan></text>
 <rect x="278.9" y="921" width="67.4" height="16" rx="3" fill="#F0C27A" fill-opacity="0.14"/>
 <text y="933"><tspan x="133.2" textLength="62.4" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">function</tspan><tspan x="203.4" textLength="70.2" lengthAdjust="spacingAndGlyphs" fill="#6F7378">signature</tspan><tspan x="281.4" textLength="62.4" lengthAdjust="spacingAndGlyphs" fill="#FFD88F">exported</tspan></text>
-<rect x="355.8" y="918" width="199.2" height="22" rx="5" fill="#232425" stroke="#36383B"/>
+<rect x="355.8" y="918" width="230.4" height="22" rx="5" fill="#232425" stroke="#36383B"/>
 <text y="933"><tspan x="361.8" textLength="7.8" lengthAdjust="spacingAndGlyphs" fill="#31D8E1" font-weight="bold">w</tspan></text>
-<rect x="499.7" y="921" width="51.8" height="16" rx="3" fill="#F0C27A" fill-opacity="0.14"/>
-<text y="933"><tspan x="377.4" textLength="62.4" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">variable</tspan><tspan x="447.6" textLength="46.8" lengthAdjust="spacingAndGlyphs" fill="#6F7378">string</tspan><tspan x="502.2" textLength="46.8" lengthAdjust="spacingAndGlyphs" fill="#FFD88F">scoped</tspan></text>
-<rect x="561.0" y="918" width="277.2" height="22" rx="5" fill="#232425" stroke="#36383B"/>
-<text y="933"><tspan x="567.0" textLength="7.8" lengthAdjust="spacingAndGlyphs" fill="#59FEBE" font-weight="bold">w</tspan></text>
-<rect x="704.9" y="921" width="75.2" height="16" rx="3" fill="#F0C27A" fill-opacity="0.14"/>
-<rect x="782.9" y="921" width="51.8" height="16" rx="3" fill="#F0C27A" fill-opacity="0.14"/>
-<text y="933"><tspan x="582.6" textLength="62.4" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">variable</tspan><tspan x="652.8" textLength="46.8" lengthAdjust="spacingAndGlyphs" fill="#6F7378">string</tspan><tspan x="707.4" textLength="70.2" lengthAdjust="spacingAndGlyphs" fill="#FFD88F">shadowing</tspan><tspan x="785.4" textLength="46.8" lengthAdjust="spacingAndGlyphs" fill="#FFD88F">scoped</tspan></text>
+<rect x="499.7" y="921" width="83.0" height="16" rx="3" fill="#F0C27A" fill-opacity="0.14"/>
+<text y="933"><tspan x="377.4" textLength="62.4" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">variable</tspan><tspan x="447.6" textLength="46.8" lengthAdjust="spacingAndGlyphs" fill="#6F7378">string</tspan><tspan x="502.2" textLength="78.0" lengthAdjust="spacingAndGlyphs" fill="#FFD88F">blockLocal</tspan></text>
+<rect x="592.2" y="918" width="308.4" height="22" rx="5" fill="#232425" stroke="#36383B"/>
+<text y="933"><tspan x="598.2" textLength="7.8" lengthAdjust="spacingAndGlyphs" fill="#59FEBE" font-weight="bold">w</tspan></text>
+<rect x="736.1" y="921" width="75.2" height="16" rx="3" fill="#F0C27A" fill-opacity="0.14"/>
+<rect x="814.1" y="921" width="83.0" height="16" rx="3" fill="#F0C27A" fill-opacity="0.14"/>
+<text y="933"><tspan x="613.8" textLength="62.4" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">variable</tspan><tspan x="684.0" textLength="46.8" lengthAdjust="spacingAndGlyphs" fill="#6F7378">string</tspan><tspan x="738.6" textLength="70.2" lengthAdjust="spacingAndGlyphs" fill="#FFD88F">shadowing</tspan><tspan x="816.6" textLength="78.0" lengthAdjust="spacingAndGlyphs" fill="#FFD88F">blockLocal</tspan></text>
 <g opacity=".45">
-<rect x="844.2" y="918" width="97.8" height="22" rx="5" fill="#232425" stroke="#36383B"/>
-<text y="933"><tspan x="850.2" textLength="15.6" lengthAdjust="spacingAndGlyphs" fill="#A9B7C6" font-weight="bold">!=</tspan></text>
-<text y="933"><tspan x="873.6" textLength="62.4" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">operator</tspan></text>
+<rect x="49.2" y="944" width="97.8" height="22" rx="5" fill="#232425" stroke="#36383B"/>
+<text y="959"><tspan x="55.2" textLength="15.6" lengthAdjust="spacingAndGlyphs" fill="#A9B7C6" font-weight="bold">!=</tspan></text>
+<text y="959"><tspan x="78.6" textLength="62.4" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">operator</tspan></text>
 </g>
-<rect x="49.2" y="944" width="82.2" height="22" rx="5" fill="#232425" stroke="#36383B"/>
-<text y="959"><tspan x="55.2" textLength="15.6" lengthAdjust="spacingAndGlyphs" fill="#1DAB60" font-weight="bold">&#34;&#34;</tspan></text>
-<text y="959"><tspan x="78.6" textLength="46.8" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">string</tspan></text>
+<rect x="153.0" y="944" width="82.2" height="22" rx="5" fill="#232425" stroke="#36383B"/>
+<text y="959"><tspan x="159.0" textLength="15.6" lengthAdjust="spacingAndGlyphs" fill="#1DAB60" font-weight="bold">&#34;&#34;</tspan></text>
+<text y="959"><tspan x="182.4" textLength="46.8" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5">string</tspan></text>
 <text y="991"><tspan x="25.8" textLength="15.6" lengthAdjust="spacingAndGlyphs" fill="#606366">36</tspan></text>
 <rect x="49.2" y="976" width="175.8" height="22" rx="5" fill="#232425" stroke="#36383B"/>
 <text y="991"><tspan x="55.2" textLength="39.0" lengthAdjust="spacingAndGlyphs" fill="#56AFE7" font-weight="bold">added</tspan></text>

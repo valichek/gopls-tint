@@ -40,10 +40,10 @@ var tourNotes = []note{
 	{"var registry", "*registry* package variable (`static`)"},
 	{"func (c *Counter) Add", "*c* receiver (patch) · *Add* exported method · *words* parameter"},
 	{"const step", "*step* local constant: `readonly`, no `static`"},
-	{"added := 0", "*added* declared at the function's top level, so not `scoped`"},
-	{"for _, w := range", "*w* declared by the `for`, so `scoped`: it ends with the loop"},
+	{"added := 0", "*added* declared at the function's top level, so not `blockLocal`"},
+	{"for _, w := range", "*w* declared by the `for`, so `blockLocal`: it ends with the loop"},
 	{"if w := strings", "the inner *w* shadows the loop's *w*: `shadowing` on its declaration and its use; " +
-		"*TrimSpace(w)* still reads the loop's *w*, so that one is only `scoped`"},
+		"*TrimSpace(w)* still reads the loop's *w*, so that one is only `blockLocal`"},
 	{"added += step", "*added*, *step* function level, same colors as above"},
 	{"c.count = min(", "*min* is this file's own (below) and shadows the built-in, so every use is `shadowing`; " +
 		"functions keep their color"},
@@ -52,7 +52,7 @@ var tourNotes = []note{
 		"*Println* exported function of another package"},
 	{"func total", "*total* function · *limit*, *registry* package level"},
 	{"func min(", "*min* declared: `definition` and `shadowing`, it hides the built-in"},
-	{"if a < b", "*a*, *b* parameters; this `if` declares nothing, so nothing is `scoped`"},
+	{"if a < b", "*a*, *b* parameters; this `if` declares nothing, so nothing is `blockLocal`"},
 }
 
 type tour struct {
@@ -301,7 +301,7 @@ func modClass(mod string, modifiers []string) string {
 // patchModifier reports whether the gopls-tint patch, not gopls itself, puts mod on this token
 func patchModifier(mod string, modifiers []string) bool {
 	switch mod {
-	case "exported", "receiver", "scoped":
+	case "exported", "receiver", "blockLocal":
 		return true
 	case "static":
 		return slices.Contains(modifiers, "readonly")
@@ -433,7 +433,7 @@ func tourPreview(palette map[string]string, _ []string, t tour) (string, error) 
 		body += max(1, len(notes[i])) * lineHeight
 	}
 	legend := [][]span{
-		wrap(markup("the `for` block: names declared in it are `scoped`"), 90)[0],
+		wrap(markup("the `for` block: names declared in it are `blockLocal`"), 90)[0],
 		wrap(markup("where the inner *w* is in scope and hides the loop's *w*"), 90)[0],
 	}
 	top := titleH + padY
@@ -448,7 +448,7 @@ func tourPreview(palette map[string]string, _ []string, t tour) (string, error) 
 		h := max(1, len(notes[i])) * lineHeight
 		for k, band := range [][2]int{loop, inner} {
 			if i >= band[0] && i <= band[1] {
-				color := []string{palette["scopedVariable"], palette["shadowingVariable"]}[k]
+				color := []string{palette["blockLocalVariable"], palette["shadowingVariable"]}[k]
 				fmt.Fprintf(&b, `<rect x="%.1f" y="%d" width="5" height="%d" fill="%s" fill-opacity=".7"/>`+"\n",
 					xBand+float64(k)*7, y, h, color)
 			}
@@ -464,7 +464,7 @@ func tourPreview(palette map[string]string, _ []string, t tour) (string, error) 
 
 	for k, l := range legend {
 		baseline := top + body + padY + (k+1)*lineHeight - 5
-		color := []string{palette["scopedVariable"], palette["shadowingVariable"]}[k]
+		color := []string{palette["blockLocalVariable"], palette["shadowingVariable"]}[k]
 		fmt.Fprintf(&b, `<rect x="%d" y="%d" width="5" height="14" fill="%s"/>`+"\n", padX, baseline-11, color)
 		textLine(&b, padX+12, baseline, l)
 	}

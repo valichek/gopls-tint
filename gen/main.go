@@ -38,9 +38,9 @@ var vscodeRules = []vscodeRule{
 	{"parameter", "parameter"},
 	{"parameter.receiver", "receiver"},
 	{"variable", "localVariable"},
-	{"variable.scoped", "scopedVariable"},
+	{"variable.blockLocal", "blockLocalVariable"},
 	{"variable.shadowing", "shadowingVariable"},
-	{"variable.scoped.shadowing", "shadowingVariable"},
+	{"variable.blockLocal.shadowing", "shadowingVariable"},
 	{"variable.static.shadowing", "shadowingVariable"},
 	{"variable.readonly.shadowing", "shadowingVariable"},
 	{"variable.readonly.static.shadowing", "shadowingVariable"},
@@ -82,7 +82,7 @@ type zedRule struct {
 // zed uses the first rule whose modifiers the token has, so the more specific rules come first
 var zedRules = []zedRule{
 	{"variable", []string{"shadowing"}, "shadowingVariable"},
-	{"variable", []string{"scoped"}, "scopedVariable"},
+	{"variable", []string{"blockLocal"}, "blockLocalVariable"},
 	{"variable", []string{"readonly", "defaultLibrary"}, "builtin"},
 	{"variable", []string{"readonly", "static", "exported"}, "exportedPackageConstant"},
 	{"variable", []string{"readonly", "static"}, "packageConstant"},

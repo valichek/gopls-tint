@@ -1,23 +1,31 @@
-From b42e45b0034a9fcd257c1a4295fe891751718346 Mon Sep 17 00:00:00 2001
+From f6b037018efd8155fb070f5fc35036f1fb7c9665 Mon Sep 17 00:00:00 2001
 From: Valiantsin Luchko <7127622+valichek@users.noreply.github.com>
 Date: Tue, 8 Dec 2026 00:31:54 +0100
 Subject: [PATCH] gopls: semantic token modifiers for gopls-tint
 
-Add exported, receiver and scoped modifiers and static on package-level constants,
+Add exported, receiver and blockLocal modifiers and static on package-level constants,
 send shadowing on every use of a shadowing symbol and no token for the blank
 identifier, send every legend modifier even when the client did not list it, and
 send an import path whole as a string token (an alias stays a namespace).
 ---
- gopls/internal/golang/semtok.go          | 93 +++++++++++++++++++++-----------
- gopls/internal/protocol/semtok/semtok.go |  6 +++
- gopls/internal/settings/settings.go      |  9 +++-
- 3 files changed, 77 insertions(+), 31 deletions(-)
+ gopls/internal/golang/semtok.go          | 124 ++++++++++++++---------
+ gopls/internal/protocol/semtok/semtok.go |  11 +-
+ gopls/internal/settings/settings.go      |   9 +-
+ 3 files changed, 94 insertions(+), 50 deletions(-)
 
 diff --git a/gopls/internal/golang/semtok.go b/gopls/internal/golang/semtok.go
-index e87a387212..07c181088c 100644
+index e87a38721..de5f9c28e 100644
 --- a/gopls/internal/golang/semtok.go
 +++ b/gopls/internal/golang/semtok.go
-@@ -114,8 +114,9 @@ type tokenVisitor struct {
+@@ -34,6 +34,7 @@ import (
+ 	"golang.org/x/tools/internal/astutil"
+ 	"golang.org/x/tools/internal/event"
+ 	"golang.org/x/tools/internal/fmtstr"
++	"golang.org/x/tools/internal/typesinternal"
+ )
+ 
+ // semDebug enables comprehensive logging of decisions
+@@ -114,8 +115,9 @@ type tokenVisitor struct {
  	start, end     token.Pos // range of interest
  
  	// working state
@@ -29,7 +37,7 @@ index e87a387212..07c181088c 100644
  }
  
  func (tv *tokenVisitor) visit() {
-@@ -585,6 +586,7 @@ func (tv *tokenVisitor) appendObjectModifiers(mods []semtok.Modifier, obj types.
+@@ -585,6 +587,7 @@ func (tv *tokenVisitor) appendObjectModifiers(mods []semtok.Modifier, obj types.
  		return semtok.TokFunction, mods
  
  	case *types.Func:
@@ -37,18 +45,18 @@ index e87a387212..07c181088c 100644
  		if obj.Signature().Recv() != nil {
  			return semtok.TokMethod, mods
  		} else {
-@@ -595,20 +597,34 @@ func (tv *tokenVisitor) appendObjectModifiers(mods []semtok.Modifier, obj types.
+@@ -595,20 +598,34 @@ func (tv *tokenVisitor) appendObjectModifiers(mods []semtok.Modifier, obj types.
  		if is[*types.TypeParam](types.Unalias(obj.Type())) {
  			return semtok.TokTypeParam, mods
  		}
-+		if isPackageLevel(obj) {
++		if typesinternal.IsPackageLevel(obj) {
 +			mods = appendExported(mods, obj)
 +		}
  		return semtok.TokType, mods
  
  	case *types.Const:
  		mods = append(mods, semtok.ModReadonly)
-+		if isPackageLevel(obj) {
++		if typesinternal.IsPackageLevel(obj) {
 +			mods = append(mods, semtok.ModStatic)
 +			mods = appendExported(mods, obj)
 +		}
@@ -68,13 +76,13 @@ index e87a387212..07c181088c 100644
 -			return semtok.TokProperty, mods
 +			return semtok.TokProperty, appendExported(mods, obj)
 +		case types.LocalVar:
-+			if tv.isScoped(obj) {
-+				mods = append(mods, semtok.ModScoped)
++			if tv.isBlockLocal(obj) {
++				mods = append(mods, semtok.ModBlockLocal)
 +			}
  		}
  		return semtok.TokVariable, mods
  
-@@ -623,6 +639,42 @@ func (tv *tokenVisitor) appendObjectModifiers(mods []semtok.Modifier, obj types.
+@@ -623,6 +640,29 @@ func (tv *tokenVisitor) appendObjectModifiers(mods []semtok.Modifier, obj types.
  	panic(obj)
  }
  
@@ -85,12 +93,8 @@ index e87a387212..07c181088c 100644
 +	return mods
 +}
 +
-+func isPackageLevel(obj types.Object) bool {
-+	return obj.Pkg() != nil && obj.Parent() == obj.Pkg().Scope()
-+}
-+
-+// isScoped reports whether a local variable lives in a nested block rather than its function's own scope
-+func (tv *tokenVisitor) isScoped(v *types.Var) bool {
++// isBlockLocal reports whether a local variable lives in a nested block rather than its function's own scope
++func (tv *tokenVisitor) isBlockLocal(v *types.Var) bool {
 +	if v.Parent() == nil {
 +		return false
 +	}
@@ -105,19 +109,78 @@ index e87a387212..07c181088c 100644
 +	return !tv.funcScopes[v.Parent()]
 +}
 +
-+// isShadowingSymbol reports whether obj shadows a declaration of the same name from an enclosing scope
-+func isShadowingSymbol(obj types.Object) bool {
-+	if obj.Parent() == nil || obj.Parent().Parent() == nil {
-+		return false
-+	}
-+	outer, _ := obj.Parent().Parent().LookupParent(obj.Name(), obj.Pos())
-+	return outer != nil
-+}
-+
  // appendTypeModifiers appends optional modifiers that describe the top-level
  // type constructor of t: "pointer", "map", etc.
  func appendTypeModifiers(mods []semtok.Modifier, t types.Type) []semtok.Modifier {
-@@ -717,6 +769,10 @@ func (tv *tokenVisitor) ident(id *ast.Ident) {
+@@ -667,29 +707,25 @@ func appendTypeModifiers(mods []semtok.Modifier, t types.Type) []semtok.Modifier
+ 	return mods
+ }
+ 
+-// isShadowing reports whether id is shadowing some other definiton from outer scopes.
++// isShadowing reports whether id declares or refers to a symbol that shadows another from outer scopes.
+ func (tv *tokenVisitor) isShadowing(id *ast.Ident) bool {
+ 	if obj, ok := tv.info.Defs[id]; obj != nil {
+-		// obj.Parent.Parent is the surrounding scope. If we can find another declaration
+-		// starting from there id is a shadowing identifier.
+-		if obj.Parent() != nil && obj.Parent().Parent() != nil {
+-			if s, _ := obj.Parent().Parent().LookupParent(id.Name, id.Pos()); s != nil {
+-				for i, n := range slices.Backward(tv.stack) {
+-					// A FuncType may be the signature of a Func{Decl,Lit} or just a func type.
+-					// Any object declared within a FuncType must be a TypeParam, Param, or Result.
+-					// The only reference to such an object can be within a function body.
+-					// Since a func type has no function body, there can be no references to the
+-					// object, and shadowing is irrelevant. So omit the modifier in that case.
+-					if is[*ast.FuncType](n) {
+-						switch tv.stack[i-1].(type) {
+-						case *ast.FuncDecl, *ast.FuncLit:
+-							return true // parameter of function with body
+-						}
+-						return false // parameter in a func type
++		if shadows(obj) {
++			for i, n := range slices.Backward(tv.stack) {
++				// A FuncType may be the signature of a Func{Decl,Lit} or just a func type.
++				// Any object declared within a FuncType must be a TypeParam, Param, or Result.
++				// The only reference to such an object can be within a function body.
++				// Since a func type has no function body, there can be no references to the
++				// object, and shadowing is irrelevant. So omit the modifier in that case.
++				if is[*ast.FuncType](n) {
++					switch tv.stack[i-1].(type) {
++					case *ast.FuncDecl, *ast.FuncLit:
++						return true // parameter of function with body
+ 					}
++					return false // parameter in a func type
+ 				}
+-				return true
+ 			}
++			return true
+ 		}
+ 	} else if ok {
+ 		// Find the scope of the symbolic variable of the type-switch header.
+@@ -706,10 +742,23 @@ func (tv *tokenVisitor) isShadowing(id *ast.Ident) bool {
+ 				}
+ 			}
+ 		}
++	} else if use := tv.info.Uses[id]; use != nil {
++		// a use is marked too: clients tell it from the declaration by the absence of definition
++		return shadows(use)
+ 	}
+ 	return false
+ }
+ 
++// shadows reports whether obj shadows a declaration of the same name from an enclosing scope.
++func shadows(obj types.Object) bool {
++	// obj.Parent().Parent() is the surrounding scope: a declaration found from there is shadowed by obj
++	if obj.Parent() == nil || obj.Parent().Parent() == nil {
++		return false
++	}
++	s, _ := obj.Parent().Parent().LookupParent(obj.Name(), obj.Pos())
++	return s != nil
++}
++
+ func (tv *tokenVisitor) ident(id *ast.Ident) {
+ 	var (
+ 		tok  semtok.Type
+@@ -717,6 +766,10 @@ func (tv *tokenVisitor) ident(id *ast.Ident) {
  		obj  types.Object
  		ok   bool
  	)
@@ -128,16 +191,7 @@ index e87a387212..07c181088c 100644
  	if obj, _ = tv.info.Defs[id]; obj != nil {
  		// definition
  		mods = append(mods, semtok.ModDefinition)
-@@ -733,7 +789,7 @@ func (tv *tokenVisitor) ident(id *ast.Ident) {
- 		return
- 	}
- 
--	if tv.isShadowing(id) {
-+	if tv.isShadowing(id) || (ok && isShadowingSymbol(obj)) {
- 		mods = append(mods, semtok.ModShadowing)
- 	}
- 
-@@ -920,37 +976,14 @@ func (tv *tokenVisitor) findKeyword(keyword string, start, end token.Pos) token.
+@@ -920,37 +973,14 @@ func (tv *tokenVisitor) findKeyword(keyword string, start, end token.Pos) token.
  }
  
  func (tv *tokenVisitor) importSpec(spec *ast.ImportSpec) {
@@ -178,31 +232,43 @@ index e87a387212..07c181088c 100644
  
  // errorf logs an error and reports a bug.
 diff --git a/gopls/internal/protocol/semtok/semtok.go b/gopls/internal/protocol/semtok/semtok.go
-index f384f36baa..d7f2791937 100644
+index f384f36ba..6ef5f7c7f 100644
 --- a/gopls/internal/protocol/semtok/semtok.go
 +++ b/gopls/internal/protocol/semtok/semtok.go
-@@ -122,6 +122,9 @@ const (
+@@ -88,7 +88,7 @@ const (
+ 	ModDefaultLibrary Modifier = "defaultLibrary" // for predeclared symbols
+ 	ModDefinition     Modifier = "definition"     // for the declaring identifier of a symbol
+ 	ModReadonly       Modifier = "readonly"       // for constants (TokVariable)
+-	ModStatic         Modifier = "static"         // for package-level variables
++	ModStatic         Modifier = "static"         // for package-level variables and constants
+ 	// The section below defines the rest of the modifiers in standard modifiers
+ 	// that gopls does not use.
+ 	//
+@@ -121,7 +121,11 @@ const (
+ 	ModSlice     Modifier = "slice"
  	ModString    Modifier = "string"
  	ModStruct    Modifier = "struct"
- 	ModShadowing Modifier = "shadowing" // shadowing definition
-+	ModExported  Modifier = "exported"  // exported package-level symbol, field or method
-+	ModReceiver  Modifier = "receiver"  // method receiver (TokParameter)
-+	ModScoped    Modifier = "scoped"    // local variable declared in a nested block, not the function body
+-	ModShadowing Modifier = "shadowing" // shadowing definition
++	ModShadowing Modifier = "shadowing" // for the declaration and each use of a shadowing symbol
++	ModReceiver  Modifier = "receiver"  // for method receivers (TokParameter)
++
++	ModExported   Modifier = "exported"   // exported package-level symbol, field or method
++	ModBlockLocal Modifier = "blockLocal" // local variable declared in a nested block, not the function body
  )
  
  // Modifiers is a slice of modifiers gopls will return as its server capabilities.
-@@ -145,6 +148,9 @@ var Modifiers = []Modifier{
+@@ -145,6 +149,9 @@ var Modifiers = []Modifier{
  	ModString,
  	ModStruct,
  	ModShadowing,
-+	ModExported,
 +	ModReceiver,
-+	ModScoped,
++	ModExported,
++	ModBlockLocal,
  }
  
  // Encode returns the LSP encoding of a sequence of tokens.
 diff --git a/gopls/internal/settings/settings.go b/gopls/internal/settings/settings.go
-index 4ec5c400ed..54c8243033 100644
+index 4ec5c400e..54c824303 100644
 --- a/gopls/internal/settings/settings.go
 +++ b/gopls/internal/settings/settings.go
 @@ -1572,7 +1572,7 @@ func (o *Options) setOne(name string, value any) (applied []CounterPath, _ error

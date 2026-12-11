@@ -43,7 +43,7 @@
 <rect x="491.4" y="160" width="351.4" height="22" rx="5" fill="#FFFFFF" fill-opacity=".07" stroke="#FFFFFF" stroke-opacity=".45"/>
 <text y="176"><tspan x="499.4" textLength="15.6" lengthAdjust="spacingAndGlyphs" fill="#8B8F94">#1</tspan><tspan x="522.8" textLength="62.4" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5" font-weight="bold">variable</tspan><tspan x="593.0" textLength="85.8" lengthAdjust="spacingAndGlyphs" fill="#DFE1E5" font-weight="bold">[shadowing]</tspan></text>
 <rect x="819.2" y="166" width="11" height="11" rx="2" fill="#59FEBE"/>
-<text y="200"><tspan x="499.4" textLength="15.6" lengthAdjust="spacingAndGlyphs" fill="#8B8F94">#2</tspan><tspan x="522.8" textLength="62.4" lengthAdjust="spacingAndGlyphs" fill="#6B6F74">variable</tspan><tspan x="593.0" textLength="62.4" lengthAdjust="spacingAndGlyphs" fill="#6B6F74">[scoped]</tspan></text>
+<text y="200"><tspan x="499.4" textLength="15.6" lengthAdjust="spacingAndGlyphs" fill="#8B8F94">#2</tspan><tspan x="522.8" textLength="62.4" lengthAdjust="spacingAndGlyphs" fill="#6B6F74">variable</tspan><tspan x="593.0" textLength="93.6" lengthAdjust="spacingAndGlyphs" fill="#6B6F74">[blockLocal]</tspan></text>
 <rect x="819.2" y="190" width="11" height="11" rx="2" fill="#31D8E1"/>
 <text y="224"><tspan x="499.4" textLength="15.6" lengthAdjust="spacingAndGlyphs" fill="#8B8F94">#3</tspan><tspan x="522.8" textLength="62.4" lengthAdjust="spacingAndGlyphs" fill="#6B6F74">variable</tspan><tspan x="593.0" textLength="78.0" lengthAdjust="spacingAndGlyphs" fill="#6B6F74">[readonly,</tspan><tspan x="678.8" textLength="117.0" lengthAdjust="spacingAndGlyphs" fill="#6B6F74">defaultLibrary]</tspan></text>
 <rect x="819.2" y="214" width="11" height="11" rx="2" fill="#CC7832"/>
