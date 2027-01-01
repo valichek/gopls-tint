@@ -1,4 +1,4 @@
-// gen writes vscode/settings.jsonc, zed/settings.jsonc and preview/*.svg from palette.json; run it from the repo root
+// gen writes the vscode, zed and nvim configs and preview/*.svg from palette.json; run it from the repo root
 package main
 
 import (
@@ -135,12 +135,27 @@ func run() error {
 		return err
 	}
 
+	err = checkModifiers()
+	if err != nil {
+		return err
+	}
+
 	err = os.WriteFile("vscode/settings.jsonc", []byte(vscodeSettings(palette)), 0o644)
 	if err != nil {
 		return err
 	}
 
 	err = os.WriteFile("zed/settings.jsonc", []byte(zedSettings(palette)), 0o644)
+	if err != nil {
+		return err
+	}
+
+	err = os.MkdirAll("nvim", 0o755)
+	if err != nil {
+		return err
+	}
+
+	err = os.WriteFile("nvim/gopls-tint.lua", []byte(nvimSettings(palette, roles)), 0o644)
 	if err != nil {
 		return err
 	}

@@ -171,7 +171,7 @@ func drawFields(palette map[string]string, rows []fieldRow) string {
 
 	legend := []string{
 		"bright: the modifiers the winning rule uses; dim: sent too, but they don't change the color",
-		"VS Code: the matching rule with the most modifiers wins · Zed: the first matching rule wins, #n is its place",
+		"VS Code: the matching rule with the most modifiers wins · Zed and Neovim: the first matching rule wins, #n is its place",
 	}
 	width := padX*2 + int(float64(max(chars-gap, len(legend[1])))*charWidth)
 	top := titleH + padY + lineHeight

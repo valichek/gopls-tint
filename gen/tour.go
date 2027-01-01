@@ -612,7 +612,7 @@ func flowPreview(palette map[string]string, _ []string, t tour) (string, error) 
 			textLine(&b, xc, first, []span{{text: "VS Code ", color: prose}, {text: vs.selector + ":go", color: bright}})
 			textLine(&b, xc, first+lineHeight, []span{{text: fmt.Sprintf("Zed     #%d ", z+1), color: prose},
 				{text: ruleText(zedRules[z]), color: bright}})
-			caption = "VS Code: the most specific rule wins · Zed: the first matching rule wins"
+			caption = "VS Code: the most specific rule wins · Zed and Neovim: the first matching rule wins"
 		case 3:
 			swatch(&b, xc, first, palette[role])
 			textLine(&b, xc+2*charWidth, first, []span{{text: role, color: palette[role], bold: true},
@@ -673,7 +673,7 @@ func rulesPreview(palette map[string]string, _ []string, t tour) (string, error)
 
 	titles := [2][2]string{
 		{"VS Code: the most specific rule wins", "every rule that matches, most modifiers first"},
-		{"Zed: the first matching rule wins", fmt.Sprintf("the %s rules, tried from the top", tok.tokenType)},
+		{"Zed and Neovim: the first matching rule wins", fmt.Sprintf("the %s rules, tried from the top", tok.tokenType)},
 	}
 	if z > zeds[0] {
 		titles[1][1] += "; crossed out: no match"
