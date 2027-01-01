@@ -7,7 +7,7 @@ variables declared in `if`, `for` and `switch`, shadowing variables, package nam
 gopls doesn't report everything the palette needs yet, so this repo includes a small gopls patch and a script that
 builds the patched gopls as a separate `gopls-tint` binary, next to your regular gopls.
 
-Status: preview. The patch applies to gopls v0.24.0 (see `gopls/VERSION`).
+Status: preview. The patch applies to gopls v0.25.0 (see `gopls/VERSION`).
 
 ![invoice.go in gopls-tint colors](preview/invoice.svg)
 
@@ -130,9 +130,10 @@ The patch is `gopls/0001-semantic-token-modifiers.patch`.
 The goal is to need no patch:
 
 - `receiver`, `static` on constants and `shadowing` on uses: accepted in
-  [golang/go#83866](https://github.com/golang/go/issues/83866) and in review as [CL 873002](https://go.dev/cl/873002),
-  [CL 873141](https://go.dev/cl/873141) and [CL 873003](https://go.dev/cl/873003). The patch has the same code for
-  them, so it gets smaller when they land.
+  [golang/go#83866](https://github.com/golang/go/issues/83866) and merged in December 2026 as
+  [CL 873002](https://go.dev/cl/873002), [CL 873141](https://go.dev/cl/873141) and
+  [CL 873003](https://go.dev/cl/873003), after gopls v0.25.0 was out. The patch has the same code for them, so it gets
+  smaller with the first gopls release that includes them.
 - `blockLocal`: proposed in the same issue, first under the name `scoped`; not agreed yet.
 - `exported`: discussed in [golang/go#51154](https://github.com/golang/go/issues/51154).
 - The import path as a string: kept in this patch only, because gopls marks the package name inside the path on
