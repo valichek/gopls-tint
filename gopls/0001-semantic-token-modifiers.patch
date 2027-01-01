@@ -14,18 +14,18 @@ send an import path whole as a string token (an alias stays a namespace).
  3 files changed, 94 insertions(+), 50 deletions(-)
 
 diff --git a/gopls/internal/golang/semtok.go b/gopls/internal/golang/semtok.go
-index e87a38721..de5f9c28e 100644
+index d81fb91..87f8183 100644
 --- a/gopls/internal/golang/semtok.go
 +++ b/gopls/internal/golang/semtok.go
-@@ -34,6 +34,7 @@ import (
- 	"golang.org/x/tools/internal/astutil"
+@@ -37,6 +37,7 @@ import (
+ 	"golang.org/x/tools/internal/collection/set"
  	"golang.org/x/tools/internal/event"
  	"golang.org/x/tools/internal/fmtstr"
 +	"golang.org/x/tools/internal/typesinternal"
  )
  
  // semDebug enables comprehensive logging of decisions
-@@ -114,8 +115,9 @@ type tokenVisitor struct {
+@@ -117,8 +118,9 @@ type tokenVisitor struct {
  	start, end     token.Pos // range of interest
  
  	// working state
@@ -37,7 +37,7 @@ index e87a38721..de5f9c28e 100644
  }
  
  func (tv *tokenVisitor) visit() {
-@@ -585,6 +587,7 @@ func (tv *tokenVisitor) appendObjectModifiers(mods []semtok.Modifier, obj types.
+@@ -599,6 +601,7 @@ func (tv *tokenVisitor) appendObjectModifiers(mods []semtok.Modifier, obj types.
  		return semtok.TokFunction, mods
  
  	case *types.Func:
@@ -45,7 +45,7 @@ index e87a38721..de5f9c28e 100644
  		if obj.Signature().Recv() != nil {
  			return semtok.TokMethod, mods
  		} else {
-@@ -595,20 +598,34 @@ func (tv *tokenVisitor) appendObjectModifiers(mods []semtok.Modifier, obj types.
+@@ -609,20 +612,34 @@ func (tv *tokenVisitor) appendObjectModifiers(mods []semtok.Modifier, obj types.
  		if is[*types.TypeParam](types.Unalias(obj.Type())) {
  			return semtok.TokTypeParam, mods
  		}
@@ -82,7 +82,7 @@ index e87a38721..de5f9c28e 100644
  		}
  		return semtok.TokVariable, mods
  
-@@ -623,6 +640,29 @@ func (tv *tokenVisitor) appendObjectModifiers(mods []semtok.Modifier, obj types.
+@@ -637,6 +654,29 @@ func (tv *tokenVisitor) appendObjectModifiers(mods []semtok.Modifier, obj types.
  	panic(obj)
  }
  
@@ -112,7 +112,7 @@ index e87a38721..de5f9c28e 100644
  // appendTypeModifiers appends optional modifiers that describe the top-level
  // type constructor of t: "pointer", "map", etc.
  func appendTypeModifiers(mods []semtok.Modifier, t types.Type) []semtok.Modifier {
-@@ -667,29 +707,25 @@ func appendTypeModifiers(mods []semtok.Modifier, t types.Type) []semtok.Modifier
+@@ -681,29 +721,25 @@ func appendTypeModifiers(mods []semtok.Modifier, t types.Type) []semtok.Modifier
  	return mods
  }
  
@@ -156,7 +156,7 @@ index e87a38721..de5f9c28e 100644
  		}
  	} else if ok {
  		// Find the scope of the symbolic variable of the type-switch header.
-@@ -706,10 +742,23 @@ func (tv *tokenVisitor) isShadowing(id *ast.Ident) bool {
+@@ -720,10 +756,23 @@ func (tv *tokenVisitor) isShadowing(id *ast.Ident) bool {
  				}
  			}
  		}
@@ -180,7 +180,7 @@ index e87a38721..de5f9c28e 100644
  func (tv *tokenVisitor) ident(id *ast.Ident) {
  	var (
  		tok  semtok.Type
-@@ -717,6 +766,10 @@ func (tv *tokenVisitor) ident(id *ast.Ident) {
+@@ -731,6 +780,10 @@ func (tv *tokenVisitor) ident(id *ast.Ident) {
  		obj  types.Object
  		ok   bool
  	)
@@ -191,7 +191,7 @@ index e87a38721..de5f9c28e 100644
  	if obj, _ = tv.info.Defs[id]; obj != nil {
  		// definition
  		mods = append(mods, semtok.ModDefinition)
-@@ -920,37 +973,14 @@ func (tv *tokenVisitor) findKeyword(keyword string, start, end token.Pos) token.
+@@ -934,37 +987,14 @@ func (tv *tokenVisitor) findKeyword(keyword string, start, end token.Pos) token.
  }
  
  func (tv *tokenVisitor) importSpec(spec *ast.ImportSpec) {
@@ -232,7 +232,7 @@ index e87a38721..de5f9c28e 100644
  
  // errorf logs an error and reports a bug.
 diff --git a/gopls/internal/protocol/semtok/semtok.go b/gopls/internal/protocol/semtok/semtok.go
-index f384f36ba..6ef5f7c7f 100644
+index f384f36..6ef5f7c 100644
 --- a/gopls/internal/protocol/semtok/semtok.go
 +++ b/gopls/internal/protocol/semtok/semtok.go
 @@ -88,7 +88,7 @@ const (
@@ -268,10 +268,10 @@ index f384f36ba..6ef5f7c7f 100644
  
  // Encode returns the LSP encoding of a sequence of tokens.
 diff --git a/gopls/internal/settings/settings.go b/gopls/internal/settings/settings.go
-index 4ec5c400e..54c824303 100644
+index dd4fae6..e76c880 100644
 --- a/gopls/internal/settings/settings.go
 +++ b/gopls/internal/settings/settings.go
-@@ -1572,7 +1572,7 @@ func (o *Options) setOne(name string, value any) (applied []CounterPath, _ error
+@@ -1570,7 +1570,7 @@ func (o *Options) setOne(name string, value any) (applied []CounterPath, _ error
  
  // EnabledSemanticTokenModifiers returns a map of modifiers to boolean.
  func (o *Options) EnabledSemanticTokenModifiers() map[semtok.Modifier]bool {
@@ -280,7 +280,7 @@ index 4ec5c400e..54c824303 100644
  	// Enable the modifiers defined in client capabilities
  	for _, m := range o.SemanticMods {
  		if enabled, found := o.SemanticTokenModifiers[m]; found && !enabled {
-@@ -1582,6 +1582,13 @@ func (o *Options) EnabledSemanticTokenModifiers() map[semtok.Modifier]bool {
+@@ -1580,6 +1580,13 @@ func (o *Options) EnabledSemanticTokenModifiers() map[semtok.Modifier]bool {
  		}
  		copy[semtok.Modifier(m)] = true
  	}
